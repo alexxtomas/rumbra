@@ -55,7 +55,7 @@ struct RumbraApp: App {
                 session.notice != nil || session.journal.issue != nil
             }, set: { _ in session.notice = nil; session.journal.issue = nil })) {
                 Button("OK") {}
-            } message: { Text(session.notice ?? session.journal.issue ?? "") }
+            } message: { Text(LocalizedStringKey(session.notice ?? session.journal.issue ?? "")) }
             .alert("Allow precise location", isPresented: $session.needsPermission) {
                 Button("Settings") { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
                 Button("Cancel", role: .cancel) {}

@@ -75,7 +75,7 @@ struct AlertsView: View {
                         } else { Text(source.credit) }
                     }
                 }.font(.footnote)
-            } else { Text(session.indexError ?? "Offline data unavailable") }
+            } else if let error = session.indexError { Text(error) } else { Text("Offline data unavailable") }
         }.navigationTitle("Alerts")
     }
 }

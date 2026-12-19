@@ -165,3 +165,8 @@
 /* Siri and Shortcuts */
 "Plan a drive" = "Fahrt planen";
 "Where do you want to go?" = "Wohin möchtest du?";
+"Location unavailable. Try again outside or select a starting point." = "Standort nicht verfügbar. Versuche es im Freien erneut oder wähle einen Startpunkt.";
+"The navigation app couldn’t open. Recording continues in Rumbra." = "Die Navigations-App konnte nicht geöffnet werden. Rumbra zeichnet weiter auf.";
+"No reliable GPS points were received. Nothing was saved." = "Es wurden keine zuverlässigen GPS-Punkte empfangen. Nichts wurde gespeichert.";
+"Some drives could not be opened." = "Einige Fahrten konnten nicht geöffnet werden.";
+"Offline data unavailable" = "Offline-Daten nicht verfügbar";

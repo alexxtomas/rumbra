@@ -165,3 +165,8 @@
 /* Siri and Shortcuts */
 "Plan a drive" = "Plan een rit";
 "Where do you want to go?" = "Waar wil je heen?";
+"Location unavailable. Try again outside or select a starting point." = "Locatie niet beschikbaar. Probeer het buiten opnieuw of kies een startpunt.";
+"The navigation app couldn’t open. Recording continues in Rumbra." = "De navigatie-app kon niet worden geopend. Rumbra blijft opnemen.";
+"No reliable GPS points were received. Nothing was saved." = "Er zijn geen betrouwbare gps-punten ontvangen. Er is niets bewaard.";
+"Some drives could not be opened." = "Sommige ritten konden niet worden geopend.";
+"Offline data unavailable" = "Offline gegevens niet beschikbaar";
