@@ -118,6 +118,7 @@ struct Planner: View {
     private func choose(_ place: Place) {
         destination = place
         if origin == nil { session.locate() }
+        session.countries.prepare(Country.containing(place.coordinate))
     }
 
     private var map: some View {

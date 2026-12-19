@@ -19,8 +19,12 @@ struct RecordingPanel: View {
                 Metric("Speed", drive.samples.last?.speed.map(units.speed) ?? "—")
                 Metric("Alerts", "\(drive.alerts)")
             }
-            if let country = session.country, country.policy == .off {
-                Label("Camera alerts are off in \(country.name) by law.", systemImage: "speaker.slash.fill")
+            if session.drivePolicy == .off {
+                Label {
+                    if let country = session.driveCountry, country.policy == .off {
+                        Text("Camera alerts are off in \(country.name) by law.")
+                    } else { Text("Camera alerts are off near this border by law.") }
+                } icon: { Image(systemName: "speaker.slash.fill") }
                     .font(.footnote).foregroundStyle(.secondary)
             }
             if let camera = session.nextCamera, let proximity = session.proximity {

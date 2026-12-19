@@ -56,7 +56,7 @@ enum Navigator: String, CaseIterable, Identifiable {
         guard self != .local else { return true }
         guard let link = link(place) else { return false }
         let warn = Navigator.alerter == .radarbot && Navigator.radarbot.available
-            && start.flatMap(Country.containing)?.policy != .off
+            && start.flatMap(Country.policy(near:)) != .off
         let guide = Navigator.guidance == .waze && Navigator.waze.available && self != .waze
         let lines = [warn ? "radarbot://" : nil, guide ? Navigator.waze.link(place) : nil, link].compactMap { $0 }
         let url = lines.count > 1 || self == .radarbot ? Shortcut.drive.url(lines) : URL(string: link)
@@ -113,8 +113,9 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
     var notice: String?
     var nextCamera: Camera?
     var proximity: Double?
-    /// Where the drive is, for its alert policy.
-    var country: Country?
+    /// Where the drive is, and the strictest policy within 1.5 km of it, for its alerts.
+    var driveCountry: Country?
+    var drivePolicy = AlertPolicy.full
     var dangerZone = false
     var needsPermission = false
     var lastUpdate = Date.distantPast
@@ -296,7 +297,8 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
         previousAlerts.removeAll()
         lastCamera = nil
         lastSound = .distantPast
-        country = nil
+        driveCountry = nil
+        drivePolicy = .full
         countryFix = nil
         silenced.removeAll()
         dangerZone = false
@@ -307,10 +309,12 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
     private func alertPolicy(at point: CLLocation) -> AlertPolicy {
         if countryFix.map({ point.timestamp.timeIntervalSince($0.timestamp) >= 30 || point.distance(from: $0) > 2000 }) ?? true {
             countryFix = point
-            country = Country.containing(point.coordinate)
-            if let country, country.policy == .off, silenced.insert(country).inserted, spoken { voice.speak(\.off) }
+            driveCountry = Country.containing(point.coordinate)
+            drivePolicy = Country.policy(near: point.coordinate) ?? .full
+            if drivePolicy == .off, let country = driveCountry,
+               silenced.insert(country).inserted, spoken { voice.speak(\.off) }
         }
-        return country?.policy ?? .full
+        return drivePolicy
     }
 
     /// Only a generic warning, once per zone, never the camera's type or distance. A camera seen
