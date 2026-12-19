@@ -138,11 +138,11 @@ cd rumbra
 python3 scripts/shortcuts.py
 ```
 
-AirDrop `.artifacts/Shortcuts/Rumbra Ir.shortcut` to the iPhone, or save it to iCloud Drive and open it in Files, then tap **Add Shortcut**. Keep the name exactly **Rumbra Ir**. The first run asks to let it open Waze and the app you chose: tap **Allow**.
+AirDrop `.artifacts/Shortcuts/Rumbra Ir.shortcut` to the iPhone, or save it to iCloud Drive and open it in Files, then tap **Add Shortcut**. Keep the name exactly **Rumbra Ir**. **Go with** needs it to open a camera alerter or Waze behind your app, and to drive with Radarbot. With **Camera alerter** and **Guidance behind** set to None in **Route settings**, other apps open without it. The first run asks to let it open each app: tap **Allow**.
 
 **5. Turn on Radarbot's background alerts**
 
-If you use Radarbot, turn on its background alerts once, so it keeps warning while another app is in front.
+If you use Radarbot as the camera alerter, turn on its background alerts once, so it keeps warning while another app is in front.
 
 > [!TIP]
 > Want Google's official numbers instead of its website? Paste a [Routes API](https://developers.google.com/maps/documentation/routes/usage-and-billing) key in **Route settings**. It stays in the device-only Keychain. Restrict it to the Routes API and your bundle identifier, as Google may charge for requests.
