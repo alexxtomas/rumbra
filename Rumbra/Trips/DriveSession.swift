@@ -79,25 +79,41 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
     var zone: RoadGeometry.Zone?
     var index: CameraIndex?
     var indexError: String?
+    let countries = CountryData()
+    /// The supported country under the last fix, checked every 30 s.
+    var country: Country?
+    private var countryCheck = Date.distantPast
+    private var reload: Task<Void, Never>?
     var refreshing = false
     var lastRefresh: Date?
     var refreshFailed = false
 
     func updateAnnouncements(force: Bool = false) async {
-        guard !refreshing, let index else { return }
+        guard !refreshing, index != nil else { return }
         guard force || (UserDefaults.standard.bool(forKey: "autoUpdate")
             && Date().timeIntervalSince(lastRefresh ?? .distantPast) >= 21600) else { return }
         refreshing = true
         defer { refreshing = false }
         do {
             let update = try await Announcements.refresh()
-            self.index = update.merged(with: index)
+            reloadIndex()
             lastRefresh = update.checked
             refreshFailed = false
         } catch { refreshFailed = true }
     }
-    var current: CLLocation?
-    var active: Drive?
+    var current: CLLocation? {
+        didSet {
+            guard let current, current.timestamp.timeIntervalSince(countryCheck) >= 30 else { return }
+            countryCheck = current.timestamp
+            country = Country.containing(current.coordinate)
+            countries.prepare(country)
+        }
+    }
+    var active: Drive? {
+        didSet {
+            if oldValue == nil, let place = active?.destination { countries.prepare(Country.containing(place.coordinate)) }
+        }
+    }
     var selectedTab = 0
     var notice: String?
     var nextCamera: Camera?
@@ -117,12 +133,30 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = kCLDistanceFilterNone
         do {
-            let base = try CameraIndex.bundled()
-            let update = Announcements.cached()
-            index = update?.merged(with: base) ?? base
-            lastRefresh = update?.checked
+            index = try CameraIndex.load(adding: [:])
+            lastRefresh = Announcements.cached()?.checked
         }
         catch { indexError = error.localizedDescription }
+        countries.changed = { [weak self] in self?.reloadIndex() }
+        if !countries.stored.isEmpty { reloadIndex() }
+        Task { await countries.refresh() }
+    }
+
+    /// Rebuilds the index from Spain, its municipal updates and the downloaded countries, off the main thread.
+    func reloadIndex() {
+        reload?.cancel()
+        let files = countries.files
+        reload = Task {
+            let result = await Task.detached(priority: .userInitiated) { Result { try CameraIndex.load(adding: files) } }.value
+            guard !Task.isCancelled else { return }
+            switch result {
+            case .success(let loaded):
+                index = loaded
+                indexError = nil
+            case .failure(let error):
+                if index == nil { indexError = error.localizedDescription }
+            }
+        }
     }
 
     var hasPermission: Bool { [.authorizedAlways, .authorizedWhenInUse].contains(manager.authorizationStatus) }
