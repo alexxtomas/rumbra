@@ -179,7 +179,7 @@ struct Planner: View {
         }
         if let index = session.index {
             let count = index.cameras.filter { ($0.expires ?? .distantFuture) > Date() }.count
-            Label("\(count) offline alerts · Spain", systemImage: "checkmark.shield.fill")
+            Label("\(count) offline alerts · \(index.coverage)", systemImage: "checkmark.shield.fill")
                 .font(.footnote).foregroundStyle(.secondary)
         }
     }
