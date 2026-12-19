@@ -289,6 +289,7 @@ struct Planner: View {
 }
 
 struct BoardView: View {
+    @AppStorage(Units.key) private var units = Units.automatic
     let board: RouteBoard
     let selected: Provider?
     let tap: (Provider) -> Void
@@ -341,7 +342,7 @@ struct BoardView: View {
         case .ready(let estimate):
             let missing = provider.navigator.available ? nil
                 : provider == .apple ? String(localized: "Navigation off") : String(localized: "App not installed")
-            return Text([missing, estimate.via, estimate.meters.map(distanceText)].compactMap { $0 }
+            return Text([missing, estimate.via, estimate.meters.map(units.distance)].compactMap { $0 }
                 .joined(separator: " · "))
         case .loading:
             return Text("Checking traffic…")
