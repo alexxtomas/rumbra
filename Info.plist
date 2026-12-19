@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>UIFileSharingEnabled</key><true/>
+<key>LSSupportsOpeningDocumentsInPlace</key><true/>
+<key>NSLocationWhenInUseUsageDescription</key><string>Rumbra uses your location to plan a drive, record its distance and warn about nearby cameras, including while you navigate in another app.</string>
+<key>UIBackgroundModes</key><array><string>location</string><string>audio</string></array>
+<key>LSApplicationQueriesSchemes</key><array><string>waze</string><string>comgooglemaps</string><string>radarbot</string></array>
+</dict></plist>

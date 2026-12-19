@@ -1,0 +1,6 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="sky" x2="0.4" y2="1"><stop stop-color="#153D4A"/><stop offset="1" stop-color="#061D29"/></linearGradient>
+<linearGradient id="trail" x2="0" y2="1"><stop stop-color="#CBFFD2"/><stop offset="1" stop-color="#28E4B7"/></linearGradient>
+</defs><rect width="1024" height="1024" fill="url(#sky)"/>
+<path d="M167 850 400 196H621C911 196 882 588 619 588H544L768 850H566L329 479H583C703 479 725 332 601 332H500L321 850Z" fill="url(#trail)"/>
+<circle cx="783" cy="771" r="79" fill="#FFAD55"/></svg>

@@ -1,0 +1,277 @@
+import CoreLocation
+import MapKit
+import SwiftUI
+
+enum Navigator: String, CaseIterable, Identifiable {
+    case waze = "Waze", google = "Google Maps", apple = "Apple Maps", radarbot = "Radarbot", local = "Rumbra"
+    var id: String { rawValue }
+    @MainActor var available: Bool {
+        switch self {
+        case .waze: UIApplication.shared.canOpenURL(URL(string: "waze://")!)
+        case .google: UIApplication.shared.canOpenURL(URL(string: "comgooglemaps://")!)
+        // iOS still accepts maps:// after the Maps app is deleted and answers with an alert,
+        // so only a setting can tell.
+        case .apple: UserDefaults.standard.object(forKey: "appleNavigation") as? Bool ?? true
+        case .radarbot: UIApplication.shared.canOpenURL(URL(string: "radarbot://")!)
+        case .local: true
+        }
+    }
+
+    /// Deep link that starts guidance. Radarbot ignores links on iOS and takes a destination only
+    /// as a GPX file, so its line is a one-line GPX that the Rumbra Ir shortcut opens in it.
+    func link(_ place: Place) -> String? {
+        switch self {
+        case .waze: "waze://?ll=\(place.id)&navigate=yes"
+        case .google: "comgooglemaps://?daddr=\(place.id)&directionsmode=driving"
+        case .apple: "maps://?daddr=\(place.id)&dirflg=d"
+        case .radarbot:
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?><gpx version=\"1.1\" creator=\"Rumbra\" "
+                + "xmlns=\"http://www.topografix.com/GPX/1/1\"><wpt lat=\"\(place.lat)\" lon=\"\(place.lon)\">"
+                + "<name>\(Self.xml(place.name))</name></wpt></gpx>"
+        case .local: nil
+        }
+    }
+
+    private static func xml(_ text: String) -> String {
+        text.replacing("&", with: "&amp;").replacing("<", with: "&lt;").replacing(">", with: "&gt;")
+            .replacing("\"", with: "&quot;").split(whereSeparator: \.isNewline).joined(separator: " ")
+    }
+
+    /// Brings the app forward without touching the route it already has.
+    private var front: String? {
+        switch self {
+        case .waze: "waze://"
+        case .google: "comgooglemaps://"
+        case .apple: "maps://"
+        case .radarbot: "radarbot://"
+        case .local: nil
+        }
+    }
+
+    /// Needs the Rumbra Ir shortcut, imported from Rumbra's Documents folder.
+    @MainActor static var companions: Bool {
+        UserDefaults.standard.object(forKey: "companions") as? Bool ?? true
+    }
+
+    /// Opens this app in front. With companions on, Radarbot starts first as a camera alerter
+    /// and Waze starts guidance behind, so both keep warning while you drive with this app.
+    /// Radarbot always goes through the shortcut, the only way to hand it the GPX.
+    @MainActor
+    func open(_ place: Place) async -> Bool {
+        guard self != .local else { return true }
+        guard let link = link(place), let front else { return false }
+        let behind = Navigator.companions && self != .waze && Navigator.waze.available
+            ? Navigator.waze.link(place) : nil
+        let url = if self == .radarbot { Shortcut.drive.url([behind ?? front, link]) }
+            else if Navigator.companions { Shortcut.drive.url(behind.map { [$0, link] } ?? [link, front]) }
+            else { URL(string: link) }
+        guard let url else { return false }
+        return await UIApplication.shared.open(url)
+    }
+}
+
+@MainActor @Observable
+final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
+    private let manager = CLLocationManager()
+    private let voice = Voice()
+    let journal = Journal()
+    let geometry = try? RoadGeometry()
+    var zone: RoadGeometry.Zone?
+    var index: CameraIndex?
+    var indexError: String?
+    var refreshing = false
+    var lastRefresh: Date?
+    var refreshFailed = false
+
+    func updateAnnouncements(force: Bool = false) async {
+        guard !refreshing, let index else { return }
+        guard force || (UserDefaults.standard.bool(forKey: "autoUpdate")
+            && Date().timeIntervalSince(lastRefresh ?? .distantPast) >= 21600) else { return }
+        refreshing = true
+        defer { refreshing = false }
+        do {
+            let update = try await Announcements.refresh()
+            self.index = update.merged(with: index)
+            lastRefresh = update.checked
+            refreshFailed = false
+        } catch { refreshFailed = true }
+    }
+    var current: CLLocation?
+    var active: Drive?
+    var selectedTab = 0
+    var notice: String?
+    var nextCamera: Camera?
+    var proximity: Double?
+    var needsPermission = false
+    var lastUpdate = Date.distantPast
+    private var arrivals: Date?
+    private var previousAlerts: [String: Date] = [:]
+    private var lastSound: Date = .distantPast
+    private var checkpoint = Date.distantPast
+    private var lastCamera: Camera?
+
+    override init() {
+        super.init()
+        manager.delegate = self
+        manager.activityType = .automotiveNavigation
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = kCLDistanceFilterNone
+        do {
+            let base = try CameraIndex.bundled()
+            let update = Announcements.cached()
+            index = update?.merged(with: base) ?? base
+            lastRefresh = update?.checked
+        }
+        catch { indexError = error.localizedDescription }
+    }
+
+    var hasPermission: Bool { [.authorizedAlways, .authorizedWhenInUse].contains(manager.authorizationStatus) }
+
+    func locate() {
+        if manager.authorizationStatus == .notDetermined {
+            manager.requestWhenInUseAuthorization()
+        } else if hasPermission {
+            if active == nil { manager.requestLocation() }
+        } else { needsPermission = true }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if hasPermission {
+            needsPermission = false
+            if active == nil { manager.requestLocation() }
+        } else if manager.authorizationStatus != .notDetermined {
+            current = nil
+            if active != nil { finish() }
+            needsPermission = true
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        if (error as? CLError)?.code == .denied { needsPermission = true }
+        else if active == nil { notice = "Location unavailable. Try again outside or select a starting point." }
+    }
+
+    func begin(_ destination: Place, estimate: TimeInterval?, predictions: [String: Double]? = nil,
+               navigator: Navigator) async {
+        guard active == nil else { return }
+        guard hasPermission else { locate(); return }
+        guard manager.accuracyAuthorization == .fullAccuracy else {
+            needsPermission = true
+            return
+        }
+        active = Drive(destination: destination, navigator: navigator.rawValue, estimate: estimate,
+                       created: Date(), predictions: predictions)
+        previousAlerts.removeAll()
+        lastCamera = nil
+        lastSound = .distantPast
+        arrivals = nil
+        checkpoint = .distantPast
+        lastUpdate = .distantPast
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+        manager.pausesLocationUpdatesAutomatically = false
+        manager.startUpdatingLocation()
+        if !(await navigator.open(destination)) {
+            notice = "The navigation app couldn’t open. Recording continues in Rumbra."
+        }
+    }
+
+    func finish(at time: Date = Date()) {
+        manager.stopUpdatingLocation()
+        manager.allowsBackgroundLocationUpdates = false
+        guard var drive = active else { return }
+        drive.ended = time
+        if let latest = drive.samples.last, latest.date > time {
+            drive.stopped = max(0, drive.stopped - latest.date.timeIntervalSince(time))
+            drive.samples.removeAll { $0.date > time }
+        }
+        journal.save(drive)
+        active = nil
+        zone = nil
+        nextCamera = nil
+        proximity = nil
+        if !drive.samples.isEmpty { selectedTab = 1 }
+        else { notice = "No reliable GPS points were received. Nothing was saved." }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        for point in locations where point.horizontalAccuracy >= 0 && point.horizontalAccuracy <= 65 {
+            guard abs(point.timestamp.timeIntervalSinceNow) < 30 else { continue }
+            current = point
+            guard let start = active?.created, point.timestamp >= start else { continue }
+            accept(point)
+        }
+    }
+
+    private func accept(_ point: CLLocation) {
+        guard let place = active?.destination else { return }
+        let now = point.timestamp
+        lastUpdate = now
+        active?.record(point)
+        let goal = CLLocation(latitude: place.lat, longitude: place.lon)
+        if goal.distance(from: point) < 100 && (0..<1.2).contains(point.speed) && (active?.meters ?? 0) > 150 {
+            if let arrivals {
+                if now.timeIntervalSince(arrivals) >= 90 { finish(at: arrivals); return }
+            } else { arrivals = now }
+        } else { arrivals = nil }
+        if now.timeIntervalSince(checkpoint) >= 20, let active {
+            journal.save(active)
+            checkpoint = now
+        }
+        zone = UserDefaults.standard.bool(forKey: "zones") ? geometry?.nearbyZone(point) : nil
+        guard let match = index?.approaching(point, geometry: geometry).first else {
+            nextCamera = nil
+            proximity = nil
+            if let zone, previousAlerts[zone.id] == nil, now.timeIntervalSince(lastSound) > 20 {
+                previousAlerts[zone.id] = now
+                lastSound = now
+                active?.alerts += 1
+                if UserDefaults.standard.bool(forKey: "spoken") {
+                    voice.speak("Tramo de vigilancia de velocidad anunciado")
+                }
+            }
+            return
+        }
+        nextCamera = match.camera
+        proximity = match.distance
+        guard now.timeIntervalSince(lastSound) > 8,
+              now.timeIntervalSince(previousAlerts[match.camera.id] ?? .distantPast) > 180 else { return }
+        if let previous = lastCamera, previous.kind == match.camera.kind,
+           now.timeIntervalSince(lastSound) < 90,
+           CLLocation(latitude: previous.lat, longitude: previous.lon)
+            .distance(from: CLLocation(latitude: match.camera.lat, longitude: match.camera.lon)) < 100 { return }
+        previousAlerts[match.camera.id] = now
+        lastCamera = match.camera
+        lastSound = now
+        active?.alerts += 1
+        if UserDefaults.standard.bool(forKey: "spoken") {
+            let meters = Int((match.distance / 50).rounded()) * 50
+            voice.speak(match.camera.kind.spoken + (meters > 0 ? ", a \(meters) metros" : ", cerca"))
+        }
+    }
+
+    func previewVoice() { voice.speak("Avisos de Rumbra activados") }
+
+    #if targetEnvironment(simulator) && DEBUG
+    func replay() {
+        guard active == nil else { return }
+        let anchor = index?.cameras.first { $0.kind == .light }
+        let lat = anchor?.lat ?? 40.4168
+        let lon = anchor?.lon ?? -3.7038
+        let goal = Place(name: "Madrid · Simulator", detail: "GPS replay", lat: lat + 0.006, lon: lon)
+        let start = Date().addingTimeInterval(-240)
+        active = Drive(destination: goal, navigator: "Replay", estimate: 145, created: start)
+        previousAlerts.removeAll()
+        lastCamera = nil
+        lastSound = .distantPast
+        checkpoint = .distantPast
+        arrivals = nil
+        for second in 0...240 {
+            let coordinate = CLLocationCoordinate2D(latitude: lat - 0.009 + Double(min(second, 150)) * 0.0001, longitude: lon)
+            accept(CLLocation(coordinate: coordinate, altitude: 0, horizontalAccuracy: 5, verticalAccuracy: 4,
+                              course: 0, courseAccuracy: 2, speed: second < 150 ? 11.1 : 0,
+                              speedAccuracy: 0.2, timestamp: start.addingTimeInterval(Double(second))))
+        }
+    }
+    #endif
+}

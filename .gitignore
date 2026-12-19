@@ -1,0 +1,11 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+.build/
+.artifacts/
+.env*
+__pycache__/
+
+# Local simulator inputs can include private addresses.
+Rumbra/LocalFixture*.png
