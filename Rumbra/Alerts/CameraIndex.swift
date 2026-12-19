@@ -38,6 +38,8 @@ struct Camera: Identifiable, Codable {
     let limit: Int?
     let bearing: Double?
     let expires: Date?
+    /// Set when the index loads; absent from the data files.
+    var country: Country?
     var coordinate: CLLocationCoordinate2D { .init(latitude: lat, longitude: lon) }
 }
 
@@ -47,17 +49,57 @@ struct CameraIndex: Codable {
         let credit: String
         let url: String
     }
+    /// Spain's bundled snapshot date.
     let generated: String
     var cameras: [Camera]
     let sources: [Source]
+    /// The countries whose data is loaded, Spain first.
+    var countries: [Country] = []
+    private enum CodingKeys: String, CodingKey { case generated, cameras, sources }
 
     static func bundled() throws -> Self {
         guard let url = Bundle.main.url(forResource: "Spain", withExtension: "json") else {
             throw CocoaError(.fileNoSuchFile)
         }
+        return try decode(url)
+    }
+
+    static func decode(_ url: URL) throws -> Self {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try decoder.decode(Self.self, from: Data(contentsOf: url))
+    }
+
+    /// Bundled Spain with its cached municipal updates, plus downloaded country files. A file that
+    /// fails to decode is skipped, so Spain always loads.
+    static func load(adding files: [Country: URL]) throws -> Self {
+        let base = try bundled()
+        let spain = Announcements.cached()?.merged(with: base) ?? base
+        var cameras = spain.cameras.map { camera in
+            var camera = camera
+            camera.country = .spain
+            return camera
+        }
+        var sources = spain.sources
+        var countries = [Country.spain]
+        for (country, url) in files.sorted(by: { $0.key.name < $1.key.name }) where country != .spain {
+            guard let file = try? decode(url) else { continue }
+            cameras += file.cameras.map { camera in
+                var camera = camera
+                camera.country = country
+                return camera
+            }
+            let known = Set(sources.map(\.id))
+            sources += file.sources.filter { !known.contains($0.id) }
+            countries.append(country)
+        }
+        return CameraIndex(generated: spain.generated, cameras: cameras, sources: sources, countries: countries)
+    }
+
+    /// "Spain, France" or "3 countries", for the offline alerts label.
+    var coverage: String {
+        countries.count <= 2 ? countries.map(\.name).joined(separator: ", ")
+            : String(localized: "\(countries.count) countries")
     }
 
     func approaching(_ point: CLLocation, geometry: RoadGeometry?) -> [(camera: Camera, distance: Double)] {

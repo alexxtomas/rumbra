@@ -1,0 +1,53 @@
+# Countries and the law
+
+Rumbra warns from a published database. It never detects or jams radar, which every country below bans. What differs is whether a driver may be told where a camera is. This page records what each country allows, what Rumbra does there and where that comes from. `Country.policy` in [Countries.swift](../Rumbra/Alerts/Countries.swift) follows it.
+
+All sources were checked on **19 December 2026**. This is a reading of public sources, not legal advice. Laws and their interpretation change; check again before each release and at least yearly.
+
+## Summary
+
+| Country | Policy | What Rumbra does | Sources |
+| --- | --- | --- | --- |
+| 🇪🇸 Spain | `full` | Full alerts and map pins from the bundled database | [Ley sobre Tráfico art. 13.6, consolidated](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11722) bans detectors and jammers: "Quedan excluidos de esta prohibición los mecanismos de aviso que informan de la posición de los sistemas de vigilancia del tráfico". [DGT, *Avisar es legal; detectar e inhibir, no*](https://revista.dgt.es/es/reportajes/2019/08AGOSTO/0806-Avisar-legal-detectar-no.shtml) |
+| 🇵🇹 Portugal | `full` | Full alerts and map pins, data downloaded | Código da Estrada art. 84.º n.º 3 bans devices that reveal or disturb enforcement instruments. [ADAC](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/radarwarner) lists POI warnings as allowed; [Postal](https://postal.pt/auto/e-permitido-usar-apps-que-avisam-radares-de-velocidade/) reports warning apps are legal |
+| 🇫🇷 France | `zones` | Danger-zone warnings only, no camera type, distance or position. No pins on the map | Code de la route art. R413-15, amended by décret 2012-3, bans holding, transporting and using any device that warns of enforcement. Since then the AFFTAC protocol lets apps signal only danger zones: [answer to question 124381](https://questions.assemblee-nationale.fr/dyn/13/questions/QANR5L13QE124381.pdf). [service-public.fr](https://www.service-public.gouv.fr/particuliers/vosdroits/F19459): "Il est interdit de détenir, transporter et utiliser un avertisseur de radar". [ADAC](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/radarwarner): POI allowed only as a general warning about danger spots |
+| 🇮🇹 Italy | `zones` (safer choice) | As France | [Codice della strada art. 45 c. 9-bis](https://www.brocardi.it/codice-della-strada/titolo-ii/art45.html): "È vietata la produzione, la commercializzazione e l'uso di dispositivi che, direttamente o indirettamente, segnalano la presenza e consentono la localizzazione" of speed cameras, €825 to €3,305. [Altroconsumo (May 2025)](https://www.altroconsumo.it/auto-e-moto/automobili/consigli/autovelox-google-maps): only generic or preventive warnings are tolerated. [ADAC](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/radarwarner) lists no POI allowance |
+| 🇦🇩 Andorra | `full` | Full alerts and map pins, data downloaded | [Llei 12/2021 del Codi de la circulació, art. 4](https://www.consellgeneral.ad/ca/activitat-parlamentaria/lleis-aprovades/llei-12-2021-del-13-de-maig-del-codi-de-la-circulacio/at_download/PDF) bans detectors and jammers: "Queden exclosos d'aquesta prohibició els mecanismes d'avís que informen de la posició dels sistemes de vigilància del trànsit" |
+| 🇧🇪 Belgium | `full` | Full alerts and map pins, data downloaded | [ADAC](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/radarwarner): detectors banned, POI allowed. VIAS asked to ban reports of mobile checks ([VRT, January 2024](https://www.vrt.be/vrtnws/en/2024/01/23/speed-checks-belgium-ban-reports-waze-vias-coyote-flitsmeister0/)); the Flemish mobility minister rejected a ban ([Brussels Times, 6 November 2025](https://www.brusselstimes.com/belgium/1828894/mobility-minister-says-radar-detection-apps-like-flitsmeister-offer-road-safety-benefits)) |
+| 🇳🇱 Netherlands | `full` | Full alerts and map pins, data downloaded | [ADAC](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/radarwarner): detectors banned, POI navigation and camera apps allowed. [AVROTROS Radar](https://radar.avrotros.nl/artikel/flitsmeister-straks-verboden-dit-zijn-de-regels-in-nederland-en-het-buitenland-62868): no ban on warning apps |
+| 🇱🇺 Luxembourg | `full` | Full alerts and map pins, data downloaded | [Answer to parliamentary question 3629, March 2026](https://wdocs-pub.chd.lu/docs/exped/2026/03/QP_62508_1773239265957.pdf): "L'utilisation d'applications et d'avertisseurs de radars du type Waze ou Coyotes n'est pas interdite au Luxembourg", provided the phone sits in a holder (Code de la route art. 2bis) |
+| 🇩🇪 Germany | `off` | No alerts, no German camera data on the phone | StVO §23 (1c): the driver may not use a device's camera-warning function. OLG Karlsruhe, 2 ORbs 35 Ss 9/23 (7 February 2023), extends it to a passenger's phone the driver relies on; €75 and one point. [ADAC (9 July 2026)](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/radarwarner), [Stiftung Warentest](https://www.test.de/Blitzer-App-Ist-die-Warnung-vor-Radarfallen-legal-4417419-0/) |
+| 🇦🇹 Austria | `full` | Full alerts and map pins, data downloaded | [ÖAMTC](https://www.oeamtc.at/thema/vorschriften-strafen/radarwarner-illegale-verwendung-kann-bis-zu-10-000-euro-kosten-16184654): radar warners that can disturb enforcement are banned, GPS navigation with a POI warner as an "Ankündigungsfunktion" is allowed |
+| 🇨🇭 Switzerland | `off` | No alerts, no Swiss camera data on the phone | [SVG art. 98a](https://www.fedlex.admin.ch/eli/cc/1959/679_705_685/de) bans offering, carrying or using devices that hinder traffic controls, and publicly warning of controls. The Federal Supreme Court ([6B_352/2008](https://law.ch/lawinfo/geschwindigkeitskontrolle-radarkontrolle/radarwarngeraete/)) held that a GPS device warning of known radar sites is such a device. [ADAC](https://www.adac.de/verkehr/recht/verkehrsvorschriften-deutschland/radarwarner) includes navigation POI functions in the ban |
+| 🇮🇪 Ireland | `off` (safer choice) | No alerts, no Irish camera data on the phone | [Road Traffic (Speed Meter Detectors) Regulations 1991](https://www.irishstatutebook.ie/eli/1991/si/50/made/en/print) ban carrying "any device which is capable of being used to indicate the existence of" speed measuring apparatus, "whether or not such device is actually in use". [RAC (February 2025)](https://www.rac.co.uk/drive/travel/driving-in-europe/speed-limits-in-ireland-know-the-laws-for-your-next-road-trip): "turn off any camera detection features on mobile apps" |
+| 🇬🇧 United Kingdom | `full` | Full alerts and map pins, data downloaded | [RAC (November 2026)](https://www.rac.co.uk/drive/advice/cameras/speed-cameras/): "There are no laws banning speed camera detectors in the UK"; jammers are illegal |
+
+## Unclear countries
+
+- **Italy.** Taken literally, art. 45 c. 9-bis bans any device that shows where a speed camera is. On the other hand, fixed cameras must be signposted (art. 142 c. 6-bis), the police publish mobile sites, and apps that show camera positions are widely used. No ruling settles the question, so Rumbra treats Italy like France. The preliminary plan said `full`.
+- **Ireland.** The 1991 definition covers any device "capable of being used to indicate the existence of" speed meters. No court or authority has said whether that covers database apps, and the RAC advises turning camera alerts off. An Garda Síochána publishes its safety camera zones, but carrying the data is the risk, so Rumbra keeps none. The preliminary plan said `full`.
+- **Portugal.** Art. 84.º n.º 3 speaks of devices "suscetíveis de revelar a presença" of enforcement instruments, which could be read broadly. ADAC and the Portuguese press both treat database warnings as legal, so Portugal stays `full`.
+
+## What each policy does in Rumbra
+
+| Policy | While driving | Explore map | Data on the phone |
+| --- | --- | --- | --- |
+| `full` | Camera type, distance and position | Exact pins | Bundled (Spain) or downloaded |
+| `zones` | A generic danger-zone warning, never type, distance or position | No pins; a note explains why | Downloaded, so zones can be computed |
+| `off` | Nothing | Nothing | None. Rumbra never downloads it and deletes any file left from an earlier policy |
+
+The driving behaviour lives in `DriveSession.accept` (units and voice workstream). The screens and data handling are in `AlertsView.swift` and `CountryData.swift`.
+
+## The map
+
+Browsing a map at home is legal everywhere; France even publishes its own [map of fixed radars](https://radars.securite-routiere.gouv.fr/). But Rumbra's map travels in the car on the phone, and France bans *transporting* a device that informs of camera locations, while Italy bans devices that allow them to be located. So the Explore map shows exact pins only for cameras in `full` countries. Where `zones` cameras are in view it says positions are hidden and why. `off` countries have no data to show.
+
+## Borders
+
+`Country.containing(_:)` reads [Borders.json](../Rumbra/Alerts/Borders.json), built from Natural Earth by [scripts/borders.py](../scripts/borders.py) (see [data.md](data.md#country-borders)). Natural Earth 1:10m is accurate to about 1 km, so near a border the answer can be the neighbour. Measured cases: Pas de la Casa (Andorra) and Schengen (Luxembourg) fall about 1.1 and 1.5 km outside their country and resolve to France and Germany. Lifford (Ireland) resolves to the United Kingdom, 200 m off. Campione d'Italia and Büsingen resolve to Switzerland. A point within 1.3 km of the coast counts for the nearest country. San Marino, the Isle of Man and the Channel Islands resolve to no country.
+
+For alert decisions, `Country.policy(near:)` returns the strictest policy of the country under the point and of any border within 1.5 km. That way imprecise borders never loosen the law: Lifford, Irun and Schengen all get the stricter neighbour's policy.
+
+## Downloads
+
+Rumbra downloads a country's file automatically when the current location or a drive's destination is in a supported `full` or `zones` country whose file is missing. Downloaded files are refreshed when they were last checked over a week ago and the app is online. Files come from the public `europe-data` release (Contract 1 in [europe.md](europe.md)), are checked against the manifest's size and SHA-256, and are stored under Application Support, excluded from backups. A request carries no location or identifier. A country the user deletes is never downloaded again automatically. Without a connection Rumbra keeps working with the data it has.
