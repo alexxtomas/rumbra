@@ -49,3 +49,9 @@ Radares Anunciados, © OpenStreetMap contributors and the sources listed below. 
 - Ayuntamiento de Pamplona / Iruñeko Udala, Control de tráfico. Cinemómetros, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Origen de los datos: Ayuntamiento de Madrid and Ajuntament de Barcelona, traffic fine details aggregated upstream into frequent-mobile streets. See the upstream status for each build.
 - Policía Local de Murcia, weekly street list via La Opinión de Murcia, geometry © OpenStreetMap contributors. Time-limited regional publishers vary with the refresh date. Consult the bundled credits and upstream status for each build.
+
+## Country borders
+
+`Borders.json` holds the borders of the 13 supported countries from [Natural Earth](https://www.naturalearthdata.com/) 1:10m admin-0 countries, version 5.1.2, which is in the public domain. `python3 scripts/borders.py` downloads the pinned GeoJSON and keeps the supported countries. It drops overseas parts outside Europe (the Canaries, Madeira and the Azores stay), simplifies each ring with Douglas-Peucker at 0.001° (about 100 m) and stores the rings as encoded polylines, latitude then longitude, five decimals. The 19 December 2026 build has 182 rings and 23,079 points in 130 KB.
+
+Natural Earth is accurate to about 1 km near borders; [countries.md](countries.md#borders) lists the measured edge cases. The app reads the file offline to pick a country's alert policy and data file, and sends nothing.
