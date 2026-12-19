@@ -49,3 +49,49 @@ Radares Anunciados, © OpenStreetMap contributors and the sources listed below. 
 - Ayuntamiento de Pamplona / Iruñeko Udala, Control de tráfico. Cinemómetros, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Origen de los datos: Ayuntamiento de Madrid and Ajuntament de Barcelona, traffic fine details aggregated upstream into frequent-mobile streets. See the upstream status for each build.
 - Policía Local de Murcia, weekly street list via La Opinión de Murcia, geometry © OpenStreetMap contributors. Time-limited regional publishers vary with the refresh date. Consult the bundled credits and upstream status for each build.
+
+## Europe
+
+Portugal, France, Italy, Andorra, Belgium, the Netherlands, Luxembourg, Germany, Austria, Switzerland, Ireland and the United Kingdom have no bundled data. The app downloads `<CODE>.json` and `manifest.json` from the [`europe-data` release](https://github.com/alexxtomas/rumbra/releases/tag/europe-data), in the shape of `Spain.json` plus a `country` field ([contract](europe.md#contract-1-country-data-files)). The [Europe camera data workflow](../.github/workflows/europe-data.yml) rebuilds them every Monday at 03:00 UTC and on demand, and never commits them. Run `python3 scripts/import_europe.py --countries FR,IT --out DIR` with Python 3.10+ and no packages to build them locally; the defaults are all twelve countries and `.artifacts/europe`.
+
+### Method
+
+The only source is OpenStreetMap, read through the Overpass API by ISO 3166-1 country area, with three mirrors as fallback. Points must lie inside the country and its European bounding box: islands such as the Azores, Madeira and Corsica stay, overseas regions such as Réunion are dropped.
+
+- `highway=speed_camera` nodes are fixed cameras, or red-light or average-speed points when their `enforcement`, `speed_camera` or `maxspeed:enforcement` tag says so (`traffic_signals`, `average_speed`, the British `SPECS`).
+- In [enforcement relations](https://wiki.openstreetmap.org/wiki/Relation:enforcement), `device` members of `enforcement=maxspeed` are fixed cameras and of `traffic_signals` red-light cameras. A device that does both counts as a fixed camera. A device tagged as something else (`highway=speed_display`, crossings, `fake_speed_camera`) is skipped.
+- An `average_speed` relation with one `from` and one `to` gives a section marker at each end, like Spain's, placed on the relation's camera when one lies within 150 m of that end. Its other cameras, and those of sections without a single start and end, are section points.
+- Cameras tagged as disused, out of order or dummy, mobile cameras and cameras for heights, access or distances are skipped. OSM gives mobile cameras no dates, and the Spain importer drops undated mobile records too. No file has mobile, trailer or reported records.
+
+`limit` is the camera's own `maxspeed`, else the single value its relations agree on. It counts only a plain number: km/h, or mph in GB, where only values written with `mph` are read. `none`, `signals`, variable limits and lists are left out.
+
+`bearing`, the travel direction of the watched traffic, comes only from enforcement relation geometry: the line from the `from` node to the `to` node, or to the device without a `to`, between 20 m and 1 km long. A camera in several relations gets a bearing only when each gives one and they agree within 30 degrees, since a relation without one may watch the other direction. Section markers get none. The node `direction` tag is ignored: the wiki defines it as the way the camera faces, and in the 19 December import it pointed against the relation's traffic in 2,459 of the 4,476 relations whose camera has one. `direction=forward` and `backward` agreed with relation geometry on 114 of 122 cameras, but only 15 of 19 outside Portugal, so they are ignored too.
+
+Same-kind points within 50 m that agree on bearing (both absent, or within 30 degrees) and limit (equal, or one missing) are merged as one camera mapped twice: a node and a relation device, two sections sharing an end, or a camera per carriageway with no direction. Points that disagree stay, since nearby cameras can watch opposite directions. Spain's importer keeps nearby sites of one publisher apart for the same reason.
+
+Names are short English labels for the map, such as `Speed camera A 6 · 110`, with the road `ref` when the camera or its relation's nodes lie on a road and the ref is more than a bare number. The voice never reads them.
+
+Each country is validated before its file is written: every point inside the bounding box, fewer dropped outside it than a quarter of those kept, unique ids, valid kinds, limits and bearings, and at least about half the cameras of the first import. A failing country keeps its previous file in the release, the manifest describes that file, and the workflow run fails so it gets noticed. `generated` is the OSM database time of each country's import.
+
+### Coverage
+
+The 19 December 2026 import:
+
+| Country | Points | Fixed | Section | Red light | With limit | With bearing |
+|---|---:|---:|---:|---:|---:|---:|
+| Portugal | 308 | 254 | 54 | 0 | 282 | 170 |
+| France | 3,991 | 3,365 | 65 | 561 | 3,307 | 2,002 |
+| Italy | 5,383 | 4,912 | 107 | 364 | 3,621 | 1,048 |
+| Andorra | 30 | 19 | 11 | 0 | 30 | 6 |
+| Belgium | 1,664 | 1,236 | 216 | 212 | 1,116 | 387 |
+| Netherlands | 625 | 487 | 93 | 45 | 546 | 99 |
+| Luxembourg | 39 | 29 | 10 | 0 | 37 | 4 |
+| Germany | 5,042 | 4,670 | 17 | 355 | 4,399 | 2,548 |
+| Austria | 1,431 | 1,367 | 14 | 50 | 1,166 | 643 |
+| Switzerland | 629 | 520 | 3 | 106 | 337 | 230 |
+| Ireland | 19 | 11 | 8 | 0 | 16 | 0 |
+| United Kingdom | 3,266 | 2,903 | 327 | 36 | 1,926 | 384 |
+
+OpenStreetMap coverage varies a lot by country and by region, and depends on who maps there. A mapped camera is not proof that it exists or works today, and a missing one is not proof of absence: removed cameras can stay on the map. Ireland relies mostly on mobile vans, which these files do not include. Mapping is not the same as permission to warn; the alert policy per country is in [countries.md](countries.md).
+
+Credit: © OpenStreetMap contributors, under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See [LICENSE-DATA.md](../LICENSE-DATA.md#country-files-for-the-rest-of-europe).
