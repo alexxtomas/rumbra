@@ -232,7 +232,8 @@ final class WebRouter {
                 }
                 meters = Double(number).map { $0 * scale }
             } else if via == nil, lower.hasPrefix("por ") || lower.hasPrefix("via ") || lower.hasPrefix("vía ") {
-                via = String(line.drop { $0 != " " }.dropFirst())
+                // The page is in Spanish for every user: "A-6 y AP-61" reads "A-6, AP-61".
+                via = String(line.drop { $0 != " " }.dropFirst()).replacing(" y ", with: ", ")
             }
         }
         guard let seconds, seconds > 0 else { return nil }
