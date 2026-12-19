@@ -1,0 +1,167 @@
+/* Tabs and app alerts */
+"Drive" = "Route";
+"Trips" = "Ritten";
+"Alerts" = "Waarschuwingen";
+"Rumbra" = "Rumbra";
+"OK" = "OK";
+"Allow precise location" = "Sta nauwkeurige locatie toe";
+"Allow location while using the app and turn on Precise Location to record a drive." = "Sta locatietoegang toe bij gebruik van de app en zet ‘Nauwkeurige locatie’ aan om een rit op te nemen.";
+"Settings" = "Instellingen";
+"Cancel" = "Annuleer";
+
+/* Planner */
+"Route settings" = "Route-instellingen";
+"Use current location" = "Gebruik huidige locatie";
+"Where to?" = "Waar gaan we heen?";
+"Search for a destination" = "Zoek een bestemming";
+"Current location" = "Huidige locatie";
+"Change" = "Wijzig";
+"%lld offline alerts · %@" = "%lld offline waarschuwingen · %@";
+"%lld countries" = "%lld landen";
+"Clear destination" = "Wis bestemming";
+"Waiting for GPS. You can also choose a starting point." = "Wachten op gps. Je kunt ook een vertrekpunt kiezen.";
+"Retry" = "Probeer opnieuw";
+"Start recording" = "Start opname";
+"Go with %@" = "Rijd met %@";
+"Record only" = "Alleen opnemen";
+"Navigate with" = "Navigeer met";
+"Fastest" = "Snelste";
+"Navigation off" = "Navigatie uit";
+"App not installed" = "App niet geïnstalleerd";
+"Checking traffic…" = "Verkeer controleren…";
+"Unavailable. Tap to retry." = "Niet beschikbaar. Tik om opnieuw te proberen.";
+"+%lld min" = "+%lld min";
+"−%lld min" = "−%lld min";
+
+/* Search */
+"Address or place" = "Adres of plaats";
+"Search unavailable. Try again." = "Zoeken niet beschikbaar. Probeer het opnieuw.";
+"No results for this place." = "Geen resultaten voor deze plaats.";
+"Destination" = "Bestemming";
+"Starting point" = "Vertrekpunt";
+
+/* Route settings */
+"Apple Maps" = "Apple Maps";
+"Waze" = "Waze";
+"Google Maps" = "Google Maps";
+"Radarbot" = "Radarbot";
+"MapKit" = "MapKit";
+"Live map" = "Live-kaart";
+"Routes API" = "Routes API";
+"Website" = "Website";
+"HERE router" = "HERE-router";
+"Route estimates" = "Reistijden";
+"Waze, Google and HERE are read from their public planners with live traffic. Radarbot routes with HERE, so HERE's time is Radarbot's. The apps can choose differently if you set avoid tolls or other preferences there. Each plan sends the start and destination coordinates to Waze, Google and HERE." = "Waze, Google en HERE worden uitgelezen via hun openbare routeplanners met live verkeer. Radarbot plant routes met HERE, dus de tijd van HERE is die van Radarbot. De apps kunnen anders kiezen als je daar tol vermijden of andere voorkeuren hebt ingesteld. Elke planning stuurt de coördinaten van vertrek en bestemming naar Waze, Google en HERE.";
+"Camera alerter" = "Flitsmelder";
+"None" = "Geen";
+"Guidance behind" = "Navigatie op de achtergrond";
+"Navigate with Apple Maps" = "Navigeer met Apple Maps";
+"When you start" = "Bij vertrek";
+"Go with opens the app you chose in front. Before it, the Rumbra Ir shortcut opens the camera alerter and starts guidance behind to the same destination. Radarbot never opens as an alerter in a country whose law bans camera warnings. With both set to None, Go with needs no shortcut, except to hand Radarbot the destination as a GPX file when you drive with it. Turn on background alerts in Radarbot once. Turn off Apple Maps if its app is deleted: iOS does not tell Rumbra, and its time still appears for comparison." = "‘Rijd met’ opent de gekozen app op de voorgrond. Daarvoor opent de opdracht Rumbra Ir de flitsmelder en start de navigatie op de achtergrond naar dezelfde bestemming. Radarbot opent nooit als flitsmelder in een land waar de wet flitswaarschuwingen verbiedt. Staan beide op Geen, dan heeft ‘Rijd met’ geen opdracht nodig, behalve om Radarbot de bestemming als gpx-bestand te geven als je met Radarbot rijdt. Zet eenmalig de achtergrondwaarschuwingen in Radarbot aan. Zet Apple Maps uit als de app is verwijderd: iOS laat dat Rumbra niet weten, en de tijd blijft ter vergelijking zichtbaar.";
+"Google Routes API key" = "Sleutel voor Google Routes API";
+"Save on this iPhone" = "Bewaar op deze iPhone";
+"Disconnect" = "Ontkoppel";
+"Keychain unavailable. Please try again." = "Sleutelhanger niet beschikbaar. Probeer het opnieuw.";
+"Optional. Replaces the Google website with the official API. Each search sends your start and destination coordinates to Google. Charges may apply. Restrict the key to the Routes API and this iOS bundle." = "Optioneel. Vervangt de Google-website door de officiële API. Elke zoekopdracht stuurt je vertrek- en bestemmingscoördinaten naar Google. Er kunnen kosten in rekening worden gebracht. Beperk de sleutel tot de Routes API en de bundel-ID van deze app.";
+"Google Maps terms" = "Voorwaarden van Google Maps";
+"Google privacy policy" = "Privacybeleid van Google";
+"Done" = "Gereed";
+
+/* Recording */
+"Distance" = "Afstand";
+"Speed" = "Snelheid";
+"Camera alerts are off in %@ by law." = "In %@ staan flitswaarschuwingen uit vanwege de wet.";
+"Camera alerts are off near this border by law." = "Bij deze grens staan flitswaarschuwingen uit vanwege de wet.";
+"%@ · %@" = "%@ · %@";
+"Danger zone" = "Gevarenzone";
+"Waiting for GPS" = "Wachten op gps";
+"Recording on this iPhone" = "Opname op deze iPhone";
+"End drive" = "Beëindig rit";
+
+/* Trips */
+"Time" = "Tijd";
+"Drives" = "Ritten";
+"±%@ · %lld" = "±%@ · %lld";
+"Prediction accuracy" = "Nauwkeurigheid van voorspellingen";
+"Average gap between each app's predicted time and the recorded drive, with the number of completed drives compared." = "Gemiddeld verschil tussen de voorspelde tijd van elke app en de opgenomen rit, met het aantal vergeleken voltooide ritten.";
+"On this iPhone" = "Op deze iPhone";
+"%@ · %@ · %@" = "%@ · %@ · %@";
+"No trips yet" = "Nog geen ritten";
+"Completed drives and speed charts will appear here." = "Voltooide ritten en snelheidsgrafieken verschijnen hier.";
+"Start" = "Vertrek";
+"End" = "Aankomst";
+"Duration" = "Duur";
+"Average" = "Gemiddeld";
+"Peak" = "Maximum";
+"Stopped" = "Stilstand";
+"Navigator" = "Navigatie";
+"Predicted vs. actual" = "Voorspeld en werkelijk";
+"%@ · %@%@" = "%@ · %@%@";
+"Positive means the drive took longer than predicted. The closest prediction is first." = "Positief betekent dat de rit langer duurde dan voorspeld. De dichtstbijzijnde voorspelling staat bovenaan.";
+"Apple estimate" = "Schatting van Apple";
+"Actual vs. estimate" = "Verschil met schatting";
+"Speed · %@" = "Snelheid · %@";
+
+/* Units */
+"Automatic (%@)" = "Automatisch (%@)";
+"Kilometres" = "Kilometers";
+"Miles" = "Mijlen";
+
+/* Alerts */
+"Voice alerts" = "Gesproken waarschuwingen";
+"Voice language" = "Taal van de stem";
+"Units" = "Eenheden";
+"Preview voice" = "Beluister stem";
+"Alerts run while recording, also behind Waze, Google Maps or Radarbot. Radarbot may announce the same camera. A nearby camera may be on another road. Enhanced voices can be downloaded in Settings › Accessibility › Spoken Content." = "Waarschuwingen werken tijdens het opnemen, ook achter Waze, Google Maps of Radarbot. Radarbot kan dezelfde flitser melden. Een flitser in de buurt kan aan een andere weg staan. Verbeterde stemmen download je via Instellingen › Toegankelijkheid › Gesproken materiaal.";
+"Explore map" = "Verken kaart";
+"Offline inventory" = "Offline gegevens";
+"Counts cover every loaded country. Announced zones and trailer sites do not confirm a camera is operating." = "De aantallen omvatten alle geladen landen. Aangekondigde controles en plekken voor flitsaanhangers bevestigen niet dat er een flitser actief is.";
+"Delete" = "Verwijder";
+"Countries" = "Landen";
+"Rumbra downloads the country you drive in or plan to, and refreshes files weekly. They come from Rumbra's public release, built from OpenStreetMap. Downloads send no location. Where the law limits alerts, Rumbra follows it." = "Rumbra downloadt het land waarin je rijdt of waarheen je een rit plant, en vernieuwt de bestanden wekelijks. Ze komen uit de openbare release van Rumbra, gemaakt op basis van OpenStreetMap. Downloads sturen geen locatie mee. Waar de wet waarschuwingen beperkt, volgt Rumbra die.";
+"DGT surveillance stretches" = "DGT-controletrajecten";
+"%lld" = "%lld";
+"Refresh municipal schedules on open" = "Gemeentelijke controleschema’s bij openen vernieuwen";
+"Update announced zones" = "Werk aangekondigde controles bij";
+"Update failed. Previous data retained." = "Bijwerken mislukt. Vorige gegevens blijven behouden.";
+"Last check" = "Laatst gecontroleerd";
+"%@ Spain only" = "%@ Alleen Spanje";
+"Municipal schedules come from Radares Anunciados, checked at most once every six hours on app open. No GPS data is sent." = "Gemeentelijke controleschema’s komen van Radares Anunciados en worden bij het openen van de app hoogstens eens per zes uur opgehaald. Er worden geen gps-gegevens verstuurd.";
+"Data credits" = "Bronnen en licenties";
+"Radares Anunciados, © OpenStreetMap contributors and the sources listed below" = "Radares Anunciados, © OpenStreetMap-bijdragers en de bronnen hieronder";
+"Open Database License 1.0" = "Open Database License 1.0";
+
+/* Countries */
+"You are here" = "Je bent hier";
+"Download %@" = "Download %@";
+"Downloading…" = "Downloaden…";
+"Updating…" = "Bijwerken…";
+"Included · %lld alerts · %@" = "Inbegrepen · %lld waarschuwingen · %@";
+"Downloaded · %lld alerts · %@" = "Gedownload · %lld waarschuwingen · %@";
+"Not downloaded" = "Niet gedownload";
+"No camera data kept" = "Geen flitsergegevens bewaard";
+"Full alerts" = "Volledige waarschuwingen";
+"Danger zones only" = "Alleen gevarenzones";
+"Alerts off by law" = "Waarschuwingen uit vanwege de wet";
+"Not published yet" = "Nog niet gepubliceerd";
+"No connection. Rumbra keeps the data it has." = "Geen verbinding. Rumbra houdt de gegevens die het heeft.";
+"Download failed. Rumbra keeps the data it has." = "Downloaden mislukt. Rumbra houdt de gegevens die het heeft.";
+
+/* Camera map */
+"Rumbra keeps no camera data for %@, where camera alerts are off by law." = "Rumbra bewaart geen flitsergegevens voor %@, waar flitswaarschuwingen uitstaan vanwege de wet.";
+"Camera positions are hidden in %@, where the law allows only danger-zone warnings." = "Flitserposities zijn verborgen in %@, waar de wet alleen waarschuwingen voor gevarenzones toestaat.";
+"Zoom in to see cameras" = "Zoom in om flitsers te zien";
+"Road alerts" = "Waarschuwingen onderweg";
+
+/* Camera kinds, built at runtime from Camera.Kind.title and shown through LocalizedStringKey */
+"Fixed cameras" = "Flitspalen";
+"Average speed" = "Trajectcontroles";
+"Announced zones" = "Aangekondigde controles";
+"Frequent mobile radar" = "Bekende plekken voor mobiele flitsers";
+"Red lights" = "Roodlichtcamera’s";
+"Trailer sites" = "Plekken voor flitsaanhangers";
+"Mapper reports" = "Meldingen van OSM-mappers";
+
+/* Siri and Shortcuts */
+"Plan a drive" = "Plan een rit";
+"Where do you want to go?" = "Waar wil je heen?";
