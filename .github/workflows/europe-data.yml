@@ -1,0 +1,84 @@
+# Builds the per-country camera files from OpenStreetMap and publishes them as assets of the
+# europe-data release (docs/europe.md, docs/data.md). Data files are never committed.
+name: Europe camera data
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: europe-data
+  cancel-in-progress: false
+
+env:
+  TAG: europe-data
+  OUT: .artifacts/europe
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Create the release if missing
+        run: |
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" --title "Europe camera data" \
+              --notes "Camera files built from OpenStreetMap. © OpenStreetMap contributors, ODbL 1.0."
+          fi
+
+      # A country that fails validation keeps the file it already has.
+      - name: Fetch the published files
+        run: |
+          mkdir -p "$OUT"
+          gh release download "$TAG" --dir "$OUT" --pattern "*.json" || echo "No published files yet"
+
+      - name: Build
+        id: build
+        run: |
+          python3 --version
+          if python3 scripts/import_europe.py --out "$OUT"; then
+            echo "failed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "failed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Country files go first and the manifest last, so the manifest never names a file that is not there.
+      - name: Publish
+        run: |
+          shopt -s nullglob
+          files=("$OUT"/[A-Z][A-Z].json)
+          if [ ${#files[@]} -eq 0 ] || [ ! -f "$OUT/manifest.json" ]; then
+            echo "::error::No country files to publish"
+            exit 1
+          fi
+          gh release upload "$TAG" "${files[@]}" --clobber
+          gh release upload "$TAG" "$OUT/manifest.json" --clobber
+          python3 - "$OUT/manifest.json" > notes.md <<'EOF'
+          import json, sys
+          manifest = json.load(open(sys.argv[1]))
+          print(f"Speed camera files built from OpenStreetMap by `scripts/import_europe.py`, {manifest['generated'][:10]}.")
+          print()
+          print("| Country | Cameras | OSM data |")
+          print("| --- | ---: | --- |")
+          for entry in manifest["countries"]:
+              data = json.load(open(sys.argv[1].replace("manifest.json", entry["file"])))
+              print(f"| {entry['country']} | {entry['cameras']:,} | {data['generated'][:10]} |")
+          print()
+          print("© OpenStreetMap contributors, under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).")
+          print("Mapped cameras are not proof of operation, and coverage varies a lot by country. See docs/data.md.")
+          EOF
+          gh release edit "$TAG" --notes-file notes.md
+
+      - name: Report failed countries
+        if: steps.build.outputs.failed == 'true'
+        run: |
+          echo "::error::Some countries failed and kept their previous file. See the Build step."
+          exit 1
