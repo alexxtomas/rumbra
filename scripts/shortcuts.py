@@ -1,9 +1,10 @@
 """Generate and sign the Rumbra Ir shortcut on the development Mac.
 
-Rumbra Ir receives two lines. It opens Radarbot as a camera alerter, then opens the first link
-(usually Waze, which starts guidance behind) and finally the second line, the app you drive with.
-Radarbot takes no destination by link on iOS, so for it the second line is a one-line GPX, which
-the shortcut names Rumbra.gpx and opens in Radarbot.
+Rumbra Ir receives one line per app and opens them in order, waiting between them, so the last line,
+the app you drive with, ends up in front. Rumbra sends the companions first: `radarbot://` as a
+camera alerter, then a Waze link that starts guidance behind. Radarbot takes no destination by link
+on iOS, so for it the line is a one-line GPX, which the shortcut names Rumbra.gpx and opens in
+Radarbot.
 """
 import argparse
 import plistlib
@@ -13,7 +14,9 @@ import uuid
 from pathlib import Path
 
 RADARBOT = "com.iteration-mobile.radarbot-free-ww"
-DELAY = "is.workflow.actions.delay"
+CONDITIONAL = "is.workflow.actions.conditional"
+REPEAT = "is.workflow.actions.repeat.each"
+CONTAINS, GREATER = 99, 2
 
 
 def action(identifier, **parameters):
@@ -27,51 +30,51 @@ def output(step, name):
                       "OutputUUID": step["WFWorkflowActionParameters"]["UUID"]}}
 
 
+def named(name):
+    return {"WFSerializationType": "WFTextTokenAttachment", "Value": {"Type": "Variable", "VariableName": name}}
+
+
+def condition(attachment):
+    return {"Type": "Variable", "Variable": attachment}
+
+
 SHORTCUT_INPUT = {"WFSerializationType": "WFTextTokenString",
                   "Value": {"string": "￼", "attachmentsByRange": {"{0, 1}": {"Type": "ExtensionInput"}}}}
+ITEM = named("Repeat Item")
 
 
-def variable(step, name):
-    return {"Type": "Variable", "Variable": output(step, name)}
+def block(identifier, start, body, otherwise=None):
+    """An If or Repeat with its body, an optional Otherwise branch and its End."""
+    group = str(uuid.uuid4()).upper()
+    middle = [action(identifier, GroupingIdentifier=group, WFControlFlowMode=1), *otherwise] if otherwise else []
+    return [action(identifier, GroupingIdentifier=group, WFControlFlowMode=0, **start), *body, *middle,
+            action(identifier, GroupingIdentifier=group, WFControlFlowMode=2)]
 
 
 def drive(gap):
     source = action("is.workflow.actions.gettext", WFTextActionText=SHORTCUT_INPUT)
-    split = action("is.workflow.actions.text.split", WFTextSeparator="New Lines",
-                   text=output(source, "Text"))
-    first = action("is.workflow.actions.getitemfromlist", WFItemSpecifier="First Item",
-                   WFInput=output(split, "Split Text"))
-    last = action("is.workflow.actions.getitemfromlist", WFItemSpecifier="Last Item",
-                  WFInput=output(split, "Split Text"))
-    return [action("is.workflow.actions.openapp", WFAppIdentifier=RADARBOT,
-                   WFSelectedApp={"BundleIdentifier": RADARBOT, "Name": "Radarbot"}),
-            action(DELAY, WFDelayTime=3), source, split,
-            first, action("is.workflow.actions.openurl", WFInput=output(first, "Item from List")),
-            action(DELAY, WFDelayTime=gap),
-            last, *open_last(last),
+    split = action("is.workflow.actions.text.split", WFTextSeparator="New Lines", text=output(source, "Text"))
+    rename = action("is.workflow.actions.setitemname", WFInput=ITEM, WFName="Rumbra.gpx",
+                    WFDontIncludeFileExtension=True)
+    wait = block(CONDITIONAL, {"WFInput": condition(named("Repeat Index")), "WFCondition": GREATER,
+                               "WFNumberValue": 1},
+                 [action("is.workflow.actions.delay", WFDelayTime=gap)])
+    opening = block(CONDITIONAL, {"WFInput": condition(ITEM), "WFCondition": CONTAINS,
+                                  "WFConditionalActionString": "<gpx"},
+                    [rename, action("is.workflow.actions.openin", WFInput=output(rename, "Renamed Item"),
+                                    WFOpenInAskWhenRun=False, WFOpenInAppIdentifier=RADARBOT,
+                                    WFSelectedApp={"BundleIdentifier": RADARBOT, "Name": "Radarbot"})],
+                    [action("is.workflow.actions.openurl", WFInput=ITEM)])
+    return [source, split,
+            *block(REPEAT, {"WFInput": output(split, "Split Text")}, [*wait, *opening]),
             # Ending without output keeps Shortcuts from asking to return the last link.
             action("is.workflow.actions.nothing")]
 
 
-def open_last(last):
-    group = str(uuid.uuid4()).upper()
-    named = action("is.workflow.actions.setitemname", WFInput=output(last, "Item from List"),
-                   WFName="Rumbra.gpx", WFDontIncludeFileExtension=True)
-    return [action("is.workflow.actions.conditional", GroupingIdentifier=group, WFControlFlowMode=0,
-                   WFCondition=99, WFConditionalActionString="<gpx", WFInput=variable(last, "Item from List")),
-            named,
-            action("is.workflow.actions.openin", WFInput=output(named, "Renamed Item"), WFOpenInAskWhenRun=False,
-                   WFOpenInAppIdentifier=RADARBOT,
-                   WFSelectedApp={"BundleIdentifier": RADARBOT, "Name": "Radarbot"}),
-            action("is.workflow.actions.conditional", GroupingIdentifier=group, WFControlFlowMode=1),
-            action("is.workflow.actions.openurl", WFInput=output(last, "Item from List")),
-            action("is.workflow.actions.conditional", GroupingIdentifier=group, WFControlFlowMode=2)]
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gap", type=float, default=4,
-                        help="Seconds Waze gets to start guidance before the next app opens")
+    parser.add_argument("--gap", type=float, default=3.5,
+                        help="Seconds each app gets to start before the next line opens")
     parser.add_argument("--output", type=Path, default=Path(".artifacts/Shortcuts"))
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
