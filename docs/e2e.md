@@ -54,3 +54,15 @@ Simulator: iPhone 16 Pro Max, iOS 18.2, Debug build, locale `en_US`, dark appear
 1. From Madrid (40.4168, -3.7038), *Segovia Aqueduct* filled the board in about seven seconds: Apple Maps 1 h 9 min via AP-61 (90.9 km, fastest), Radarbot 1 h 11 min (92.7 to 93.3 km), Google Maps 1 h 13 min via A-6 and AP-61 (92.1 km) and Waze 1 h 13 to 14 min via A-6 (97.4 km). The recording is `docs/readme/compare.gif`.
 2. *Plaza de España*, **Record only**, then `simctl location start` along Calle Mayor and Calle de Bailén at 5 to 13 m/s. The drive logged 1.7 km in 4 min 4 s with one alert, and its detail listed Apple 7 min, Google 9 min, Radarbot 10 min and Waze 15 min against it. Simulated waypoints carry no speed, so the live speed reads a dash, the peak 0 km/h, and the drive was ended by hand.
 3. Opening **Route settings** showed the hidden Waze page behind the shrunken planner. An opaque layer now sits between the hidden planners and the app, and after the fix the sheet showed a black backdrop while all four rows still answered.
+
+## Europe, 19 December 2026
+
+Simulator: iPhone 16 Pro Max, iOS 18.2, Debug build of the merged workstreams. Country files built locally by `scripts/import_europe.py` were served with the Debug-only launch argument `-countryData file:///…/` until the `europe-data` release existed.
+
+1. Locale `en_GB`, location London. Oxford gave Radarbot 1 h 33 min (M40, 59.9 mi, fastest), Google Maps 1 h 42 min (M40, A40, 59.7 mi), Waze 1 h 44 min (59.8 mi) and Apple Maps 1 h 54 min (62.6 mi). Before this work Google's row lost every distance in miles. Alerts showed *Voice language: Automatic (English)*, *Units: Automatic (Miles)* and the Countries list.
+2. Location Zürich. Zurich Airport filled all four rows. A recorded drive with `simctl location start` showed *Camera alerts are off in Switzerland by law.* in the panel and counted no alert.
+3. Locale `fr_FR`, location Paris. France downloaded on the first fix: the planner read *6 905 alertes hors ligne · Espagne, France*, Alerts showed France as *Zones de danger uniquement · Téléchargé · 3 991 alertes*, Germany as *Alertes désactivées par la loi · Aucune donnée radar conservée*, and Explore map hid French positions with the legal note.
+4. *Replay GPS* with `-replayCountry FR` drove north past a French red-light camera that watches northbound traffic: the drive counted 1 alert and Rumbra loaded a voice to speak, through the danger-zone path only. A first anchor that watched southbound traffic correctly gave no alert.
+5. Locale `es_ES`, Madrid. *Replay GPS* past the Madrid red-light fixture still counted 1 alert with the Spanish voice. Downloading Portugal by hand showed *Descargado · 308 avisos* and the planner *7213 avisos sin conexión · 3 países*.
+
+Still to check on the iPhone: the regenerated Rumbra Ir with the camera alerter and guidance choices, and the voice heard aloud in each language.

@@ -338,10 +338,15 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
     #if targetEnvironment(simulator) && DEBUG
     func replay() {
         guard active == nil else { return }
-        let anchor = index?.cameras.first { $0.kind == .light }
+        // Launch with `-replayCountry FR` to replay past a camera of another loaded country.
+        let country = Country(rawValue: UserDefaults.standard.string(forKey: "replayCountry") ?? "ES") ?? .spain
+        // The replay drives north, so the camera must watch northbound traffic.
+        let anchor = index?.cameras.first {
+            $0.kind == .light && ($0.country ?? .spain) == country && ($0.bearing.map { $0 < 45 || $0 > 315 } ?? true)
+        }
         let lat = anchor?.lat ?? 40.4168
         let lon = anchor?.lon ?? -3.7038
-        let goal = Place(name: "Madrid · Simulator", detail: "GPS replay", lat: lat + 0.006, lon: lon)
+        let goal = Place(name: "\(country.name) · Simulator", detail: "GPS replay", lat: lat + 0.006, lon: lon)
         let start = Date().addingTimeInterval(-240)
         active = Drive(destination: goal, navigator: "Replay", estimate: 145, created: start)
         resetAlerts()
