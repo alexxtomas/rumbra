@@ -27,3 +27,12 @@ Radares Anunciados.
 
 `scripts/import_cameras.py` rebuilds the database from the public sources, so this repository also
 serves as the unrestricted machine-readable copy.
+
+## Country files for the rest of Europe
+
+The camera files the app downloads for other countries, `<CODE>.json` in the
+[`europe-data` release](https://github.com/alexxtomas/rumbra/releases/tag/europe-data), are built
+from OpenStreetMap alone by `scripts/import_europe.py`. They are © OpenStreetMap contributors and
+offered under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/): credit "© OpenStreetMap
+contributors" and keep what you publish from them under the ODbL. The release is their unrestricted
+machine-readable copy, and the script rebuilds them. See [docs/data.md](docs/data.md#europe).
