@@ -207,6 +207,8 @@ final class WebRouter {
         name.replacing(#/\s*\([0-9.]+\)/#, with: "").trimmingCharacters(in: .whitespaces)
     }
 
+    /// Reads one trip row of the Spanish page, also in English. Google measures in the units of the
+    /// route's country whatever the language: "59,7 millas" and "48 yd" in the UK, "1,1 km" in France.
     static func googleTrip(_ text: String) -> Estimate? {
         let lines = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         var seconds: Double?
@@ -217,11 +219,18 @@ final class WebRouter {
             if seconds == nil, let match = lower.wholeMatch(of: #/(?:(\d+)\s*(?:h|hr|hrs|horas?))?\s*(?:(\d+)\s*min)?/#),
                match.1 != nil || match.2 != nil {
                 seconds = Double((Int(match.1 ?? "0") ?? 0) * 3600 + (Int(match.2 ?? "0") ?? 0) * 60)
-            } else if meters == nil, let match = lower.wholeMatch(of: #/([\d.,]+)\s*(km|m)/#) {
+            } else if meters == nil, let match = lower.wholeMatch(of: #/([\d.,]+)\s*(km|m|millas?|miles?|mi|yd|ft|pies)/#) {
                 var number = String(match.1)
                 if number.contains(",") { number = number.replacing(".", with: "").replacing(",", with: ".") }
                 else if number.wholeMatch(of: #/\d{1,3}(\.\d{3})+/#) != nil { number = number.replacing(".", with: "") }
-                meters = Double(number).map { match.2 == "km" ? $0 * 1000 : $0 }
+                let scale: Double = switch match.2 {
+                case "km": 1000
+                case "m": 1
+                case "yd": 0.9144
+                case "ft", "pies": 0.3048
+                default: 1609.344
+                }
+                meters = Double(number).map { $0 * scale }
             } else if via == nil, lower.hasPrefix("por ") || lower.hasPrefix("via ") || lower.hasPrefix("vía ") {
                 via = String(line.drop { $0 != " " }.dropFirst())
             }
