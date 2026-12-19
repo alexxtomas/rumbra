@@ -109,9 +109,6 @@ final class Journal {
     private func url(_ drive: Drive) -> URL { folder.appending(path: drive.id.uuidString + ".json") }
 }
 
-func distanceText(_ meters: Double) -> String {
-    meters < 1000 ? "\(Int(meters)) m" : (meters / 1000).formatted(.number.precision(.fractionLength(1))) + " km"
-}
 func timeText(_ seconds: TimeInterval) -> String {
     if seconds < 300 { return seconds < 60 ? "\(Int(seconds)) s" : "\(Int(seconds) / 60) min \(Int(seconds) % 60) s" }
     let minutes = Int((seconds / 60).rounded())

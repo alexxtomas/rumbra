@@ -4,16 +4,10 @@ import MapKit
 struct AlertsView: View {
     @Environment(DriveSession.self) private var session
     @AppStorage("autoUpdate") private var autoUpdate = false
-    @AppStorage("spoken") private var spoken = true
     @AppStorage("zones") private var zones = true
     var body: some View {
         List {
-            Section {
-                Toggle("Spanish voice alerts", isOn: $spoken)
-                Button { session.previewVoice() } label: { Label("Preview voice", systemImage: "speaker.wave.2.fill") }
-            } footer: {
-                Text("Alerts run while recording, also behind Waze, Google Maps or Radarbot. Radarbot may announce the same camera. A nearby camera may be on another road.")
-            }
+            VoiceSection()
             if let index = session.index {
                 Section {
                     NavigationLink { CameraMap(index: index) } label: {
