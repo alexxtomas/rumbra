@@ -4,6 +4,7 @@ import MapKit
 
 struct RecordingPanel: View {
     @Environment(DriveSession.self) private var session
+    @AppStorage(Units.key) private var units = Units.automatic
     let drive: Drive
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -14,12 +15,19 @@ struct RecordingPanel: View {
                 Text(drive.departure, style: .timer).monospacedDigit().fixedSize()
             }
             HStack {
-                Metric("Distance", distanceText(drive.meters))
-                Metric("Speed", drive.samples.last?.speed.map { "\(Int($0.rounded())) km/h" } ?? "—")
+                Metric("Distance", units.distance(drive.meters))
+                Metric("Speed", drive.samples.last?.speed.map(units.speed) ?? "—")
                 Metric("Alerts", "\(drive.alerts)")
             }
+            if let country = session.country, country.policy == .off {
+                Label("Camera alerts are off in \(country.name) by law.", systemImage: "speaker.slash.fill")
+                    .font(.footnote).foregroundStyle(.secondary)
+            }
             if let camera = session.nextCamera, let proximity = session.proximity {
-                Label("\(camera.name) · \(distanceText(proximity))", systemImage: camera.kind.symbol)
+                Label("\(camera.name) · \(units.distance(proximity))", systemImage: camera.kind.symbol)
+                    .font(.headline).foregroundStyle(.orange)
+            } else if session.dangerZone {
+                Label("Danger zone", systemImage: "exclamationmark.triangle.fill")
                     .font(.headline).foregroundStyle(.orange)
             } else if let zone = session.zone {
                 Label(zone.name, systemImage: "road.lanes").font(.headline).foregroundStyle(.orange)
@@ -37,13 +45,14 @@ struct RecordingPanel: View {
 
 struct HistoryView: View {
     @Environment(DriveSession.self) private var session
+    @AppStorage(Units.key) private var units = Units.automatic
     var body: some View {
         let drives = session.journal.drives
         List {
             if !drives.isEmpty {
                 Section {
                     HStack {
-                        Metric("Distance", distanceText(drives.reduce(0) { $0 + $1.meters }))
+                        Metric("Distance", units.distance(drives.reduce(0) { $0 + $1.meters }))
                         Metric("Time", timeText(drives.reduce(0) { $0 + $1.duration }))
                         Metric("Drives", "\(drives.count)")
                     }.padding(.vertical, 8)
@@ -70,7 +79,7 @@ struct HistoryView: View {
                                 Text(drive.destination.name).font(.headline)
                                 Text(drive.departure.formatted(date: .abbreviated, time: .shortened))
                                     .font(.caption).foregroundStyle(.secondary)
-                                Text("\(distanceText(drive.meters)) · \(timeText(drive.duration)) · \(drive.navigator)")
+                                Text("\(units.distance(drive.meters)) · \(timeText(drive.duration)) · \(drive.navigator)")
                                     .font(.subheadline)
                             }.padding(.vertical, 6)
                         }
@@ -109,6 +118,7 @@ private func accuracy(_ drives: [Drive]) -> [(name: String, error: Double, count
 }
 
 struct DriveDetail: View {
+    @AppStorage(Units.key) private var units = Units.automatic
     let drive: Drive
     var body: some View {
         ScrollView {
@@ -125,9 +135,9 @@ struct DriveDetail: View {
                     Metric("Duration", timeText(drive.duration))
                 }
                 HStack {
-                    Metric("Distance", distanceText(drive.meters))
-                    Metric("Average", "\(Int(drive.average.rounded())) km/h")
-                    Metric("Peak", "\(Int(drive.peak.rounded())) km/h")
+                    Metric("Distance", units.distance(drive.meters))
+                    Metric("Average", units.speed(drive.average))
+                    Metric("Peak", units.speed(drive.peak))
                 }
                 HStack {
                     Metric("Stopped", timeText(drive.stopped))
@@ -152,9 +162,9 @@ struct DriveDetail: View {
                     LabeledContent("Actual vs. estimate", value: (delta < 0 ? "−" : "+") + timeText(abs(delta)))
                 }
                 Divider()
-                Text("Speed · km/h").font(.headline)
+                Text("Speed · \(units.speedUnit)").font(.headline)
                 Chart(drive.samples, id: \.date) { sample in
-                    if let speed = sample.speed {
+                    if let speed = sample.speed.map(units.value) {
                         AreaMark(x: .value("Time", sample.date), y: .value("Speed", speed))
                             .foregroundStyle(.linearGradient(colors: [.teal.opacity(0.35), .teal.opacity(0.02)],
                                                              startPoint: .top, endPoint: .bottom))

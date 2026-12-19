@@ -16,17 +16,6 @@ struct Camera: Identifiable, Codable {
             case .reported: "Mapper reports"
             }
         }
-        var spoken: String {
-            switch self {
-            case .fixed: "Radar fijo"
-            case .section: "Punto de radar de tramo"
-            case .mobile: "Zona de vigilancia anunciada"
-            case .recurring: "Zona habitual de radar móvil"
-            case .light: "Semáforo con cámara"
-            case .other: "Zona de radar remolque"
-            case .reported: "Posible radar señalado"
-            }
-        }
         var symbol: String {
             switch self {
             case .fixed: "camera.fill"
@@ -103,16 +92,20 @@ struct CameraIndex: Codable {
 final class Voice: NSObject, AVSpeechSynthesizerDelegate {
     private let synthesizer = AVSpeechSynthesizer()
     private let session = AVAudioSession.sharedInstance()
+    private var voices: [VoiceLanguage: AVSpeechSynthesisVoice] = [:]
 
-    func speak(_ message: String) {
+    /// Speaks a phrase in the chosen voice language.
+    func speak(_ phrase: (Phrases) -> String) {
         guard !synthesizer.isSpeaking else { return }
         synthesizer.delegate = self
         do {
             try session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .mixWithOthers])
             try session.setActive(true)
         } catch { return }
-        let speech = AVSpeechUtterance(string: message)
-        speech.voice = AVSpeechSynthesisVoice(language: "es-ES")
+        let language = VoiceLanguage.current
+        let speech = AVSpeechUtterance(string: phrase(language.phrases))
+        speech.voice = voices[language] ?? language.voice
+        voices[language] = speech.voice
         synthesizer.speak(speech)
     }
 

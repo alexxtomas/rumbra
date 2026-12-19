@@ -102,6 +102,9 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
     var notice: String?
     var nextCamera: Camera?
     var proximity: Double?
+    /// Where the drive is, for its alert policy.
+    var country: Country?
+    var dangerZone = false
     var needsPermission = false
     var lastUpdate = Date.distantPast
     private var arrivals: Date?
@@ -109,6 +112,8 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
     private var lastSound: Date = .distantPast
     private var checkpoint = Date.distantPast
     private var lastCamera: Camera?
+    private var countryFix: CLLocation?
+    private var silenced = Set<Country>()
 
     override init() {
         super.init()
@@ -161,9 +166,7 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
         }
         active = Drive(destination: destination, navigator: navigator.rawValue, estimate: estimate,
                        created: Date(), predictions: predictions)
-        previousAlerts.removeAll()
-        lastCamera = nil
-        lastSound = .distantPast
+        resetAlerts()
         arrivals = nil
         checkpoint = .distantPast
         lastUpdate = .distantPast
@@ -190,6 +193,7 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
         zone = nil
         nextCamera = nil
         proximity = nil
+        dangerZone = false
         if !drive.samples.isEmpty { selectedTab = 1 }
         else { notice = "No reliable GPS points were received. Nothing was saved." }
     }
@@ -218,6 +222,15 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
             journal.save(active)
             checkpoint = now
         }
+        let policy = alertPolicy(at: point)
+        guard policy == .full else {
+            zone = nil
+            nextCamera = nil
+            proximity = nil
+            if policy == .zones { warnDangerZone(point) } else { dangerZone = false }
+            return
+        }
+        dangerZone = false
         zone = UserDefaults.standard.bool(forKey: "zones") ? geometry?.nearbyZone(point) : nil
         guard let match = index?.approaching(point, geometry: geometry).first else {
             nextCamera = nil
@@ -226,9 +239,7 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
                 previousAlerts[zone.id] = now
                 lastSound = now
                 active?.alerts += 1
-                if UserDefaults.standard.bool(forKey: "spoken") {
-                    voice.speak("Tramo de vigilancia de velocidad anunciado")
-                }
+                if spoken { voice.speak(\.stretch) }
             }
             return
         }
@@ -244,13 +255,52 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
         lastCamera = match.camera
         lastSound = now
         active?.alerts += 1
-        if UserDefaults.standard.bool(forKey: "spoken") {
-            let meters = Int((match.distance / 50).rounded()) * 50
-            voice.speak(match.camera.kind.spoken + (meters > 0 ? ", a \(meters) metros" : ", cerca"))
+        if spoken {
+            let imperial = Units.current.imperial
+            voice.speak { $0.camera(match.camera.kind, at: match.distance, imperial: imperial) }
         }
     }
 
-    func previewVoice() { voice.speak("Avisos de Rumbra activados") }
+    private var spoken: Bool { UserDefaults.standard.bool(forKey: "spoken") }
+
+    private func resetAlerts() {
+        previousAlerts.removeAll()
+        lastCamera = nil
+        lastSound = .distantPast
+        country = nil
+        countryFix = nil
+        silenced.removeAll()
+        dangerZone = false
+    }
+
+    /// The policy of the country under the drive, looked up at most every 30 s or 2 km. Entering a
+    /// country without camera alerts says so once per drive.
+    private func alertPolicy(at point: CLLocation) -> AlertPolicy {
+        if countryFix.map({ point.timestamp.timeIntervalSince($0.timestamp) >= 30 || point.distance(from: $0) > 2000 }) ?? true {
+            countryFix = point
+            country = Country.containing(point.coordinate)
+            if let country, country.policy == .off, silenced.insert(country).inserted, spoken { voice.speak(\.off) }
+        }
+        return country?.policy ?? .full
+    }
+
+    /// Only a generic warning, once per zone, never the camera's type or distance. A camera seen
+    /// in the last ten minutes does not open a new zone.
+    private func warnDangerZone(_ point: CLLocation) {
+        guard point.course >= 0, point.speed >= 2.5 else { return }
+        let now = point.timestamp
+        guard let camera = index?.dangerZone(point) else { dangerZone = false; return }
+        defer {
+            dangerZone = true
+            previousAlerts[camera.id] = now
+        }
+        guard !dangerZone, now.timeIntervalSince(previousAlerts[camera.id] ?? .distantPast) > 600 else { return }
+        lastSound = now
+        active?.alerts += 1
+        if spoken { voice.speak(\.zone) }
+    }
+
+    func previewVoice() { voice.speak(\.preview) }
 
     #if targetEnvironment(simulator) && DEBUG
     func replay() {
@@ -261,9 +311,7 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
         let goal = Place(name: "Madrid · Simulator", detail: "GPS replay", lat: lat + 0.006, lon: lon)
         let start = Date().addingTimeInterval(-240)
         active = Drive(destination: goal, navigator: "Replay", estimate: 145, created: start)
-        previousAlerts.removeAll()
-        lastCamera = nil
-        lastSound = .distantPast
+        resetAlerts()
         checkpoint = .distantPast
         arrivals = nil
         for second in 0...240 {
