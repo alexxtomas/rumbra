@@ -73,7 +73,7 @@ def drive(gap):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--gap", type=float, default=3.5,
+    parser.add_argument("--gap", type=float, default=4,
                         help="Seconds each app gets to start before the next line opens")
     parser.add_argument("--output", type=Path, default=Path(".artifacts/Shortcuts"))
     args = parser.parse_args()
