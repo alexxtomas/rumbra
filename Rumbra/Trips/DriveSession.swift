@@ -37,34 +37,29 @@ enum Navigator: String, CaseIterable, Identifiable {
             .replacing("\"", with: "&quot;").split(whereSeparator: \.isNewline).joined(separator: " ")
     }
 
-    /// Brings the app forward without touching the route it already has.
-    private var front: String? {
-        switch self {
-        case .waze: "waze://"
-        case .google: "comgooglemaps://"
-        case .apple: "maps://"
-        case .radarbot: "radarbot://"
-        case .local: nil
-        }
+    /// The companion stored under `key` in Route settings, "" for none. A single `companions`
+    /// switch used to turn both off.
+    static func companion(_ key: String, default app: Navigator) -> String {
+        UserDefaults.standard.string(forKey: key)
+            ?? (UserDefaults.standard.object(forKey: "companions") as? Bool ?? true ? app.rawValue : "")
     }
+    /// Opens before the chosen app to warn about cameras.
+    static var alerter: Navigator? { Navigator(rawValue: companion("alerter", default: .radarbot)) }
+    /// Starts guidance to the same destination behind the chosen app.
+    static var guidance: Navigator? { Navigator(rawValue: companion("guidance", default: .waze)) }
 
-    /// Needs the Rumbra Ir shortcut, imported from Rumbra's Documents folder.
-    @MainActor static var companions: Bool {
-        UserDefaults.standard.object(forKey: "companions") as? Bool ?? true
-    }
-
-    /// Opens this app in front. With companions on, Radarbot starts first as a camera alerter
-    /// and Waze starts guidance behind, so both keep warning while you drive with this app.
-    /// Radarbot always goes through the shortcut, the only way to hand it the GPX.
+    /// Opens this app in front. With companions, the Rumbra Ir shortcut first opens Radarbot as a
+    /// camera alerter, never where the start's country bans one, and Waze guiding behind. Radarbot
+    /// as the navigator always goes through the shortcut, the only way to hand it the GPX.
     @MainActor
-    func open(_ place: Place) async -> Bool {
+    func open(_ place: Place, from start: CLLocationCoordinate2D?) async -> Bool {
         guard self != .local else { return true }
-        guard let link = link(place), let front else { return false }
-        let behind = Navigator.companions && self != .waze && Navigator.waze.available
-            ? Navigator.waze.link(place) : nil
-        let url = if self == .radarbot { Shortcut.drive.url([behind ?? front, link]) }
-            else if Navigator.companions { Shortcut.drive.url(behind.map { [$0, link] } ?? [link, front]) }
-            else { URL(string: link) }
+        guard let link = link(place) else { return false }
+        let warn = Navigator.alerter == .radarbot && Navigator.radarbot.available
+            && start.flatMap(Country.containing)?.policy != .off
+        let guide = Navigator.guidance == .waze && Navigator.waze.available && self != .waze
+        let lines = [warn ? "radarbot://" : nil, guide ? Navigator.waze.link(place) : nil, link].compactMap { $0 }
+        let url = lines.count > 1 || self == .radarbot ? Shortcut.drive.url(lines) : URL(string: link)
         guard let url else { return false }
         return await UIApplication.shared.open(url)
     }
@@ -171,7 +166,7 @@ final class DriveSession: NSObject, @preconcurrency CLLocationManagerDelegate {
         manager.showsBackgroundLocationIndicator = true
         manager.pausesLocationUpdatesAutomatically = false
         manager.startUpdatingLocation()
-        if !(await navigator.open(destination)) {
+        if !(await navigator.open(destination, from: current?.coordinate)) {
             notice = "The navigation app couldn’t open. Recording continues in Rumbra."
         }
     }

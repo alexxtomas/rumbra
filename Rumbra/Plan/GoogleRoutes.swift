@@ -76,7 +76,8 @@ struct RouteSettings: View {
     @State private var key = ""
     @State private var configured = GoogleRoutes.key() != nil
     @State private var failed = false
-    @AppStorage("companions") private var companions = true
+    @AppStorage("alerter") private var alerter = Navigator.companion("alerter", default: .radarbot)
+    @AppStorage("guidance") private var guidance = Navigator.companion("guidance", default: .waze)
     @AppStorage("appleNavigation") private var appleNavigation = true
     var body: some View {
         NavigationStack {
@@ -92,12 +93,19 @@ struct RouteSettings: View {
                     Text("Waze, Google and HERE are read from their public planners with live traffic. Radarbot routes with HERE, so HERE's time is Radarbot's. The apps can choose differently if you set avoid tolls or other preferences there. Each plan sends the start and destination coordinates to Waze, Google and HERE.")
                 }
                 Section {
-                    Toggle("Open Radarbot and Waze behind", isOn: $companions)
+                    Picker("Camera alerter", selection: $alerter) {
+                        Text("Radarbot").tag(Navigator.radarbot.rawValue)
+                        Text("None").tag("")
+                    }
+                    Picker("Guidance behind", selection: $guidance) {
+                        Text("Waze").tag(Navigator.waze.rawValue)
+                        Text("None").tag("")
+                    }
                     Toggle("Navigate with Apple Maps", isOn: $appleNavigation)
                 } header: {
                     Text("When you start")
                 } footer: {
-                    Text("Go with runs the Rumbra Ir shortcut. Radarbot opens as a camera alerter, Waze starts guidance to the same destination and the app you chose ends up in front. Radarbot gets the destination as a GPX file and shows its route, ready to start. Rumbra keeps recording and warning behind them. Turn on background alerts in Radarbot once. Turn off Apple Maps if its app is deleted: iOS does not tell Rumbra, and its time still appears for comparison.")
+                    Text("Go with opens the app you chose in front. Before it, the Rumbra Ir shortcut opens the camera alerter and starts guidance behind to the same destination. Radarbot never opens as an alerter in a country whose law bans camera warnings. With both set to None, Go with needs no shortcut, except to hand Radarbot the destination as a GPX file when you drive with it. Turn on background alerts in Radarbot once. Turn off Apple Maps if its app is deleted: iOS does not tell Rumbra, and its time still appears for comparison.")
                 }
                 Section {
                     SecureField("Google Routes API key", text: $key)

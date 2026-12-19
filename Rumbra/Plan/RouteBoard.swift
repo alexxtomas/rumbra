@@ -108,7 +108,7 @@ final class RouteBoard {
     }
 }
 
-/// The Rumbra Ir shortcut opens Radarbot, then each line of its input as a link.
+/// The Rumbra Ir shortcut opens each line of its input in order: a GPX in Radarbot, anything else as a link.
 enum Shortcut: String {
     case drive = "Rumbra Ir"
 
