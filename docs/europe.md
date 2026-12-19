@@ -1,15 +1,15 @@
 # Europe support
 
-Rumbra started as a Spain-only app. This page is the plan and the shared contract for making it useful in simpler European countries. Russia and similar markets are out of scope.
+Rumbra started as a Spain-only app. This page was the plan and is still the shared contract for its support of simpler European countries. Russia and similar markets are out of scope.
 
 ## Scope
 
-| Code | Country | Alert policy (preliminary) | Units |
+| Code | Country | Alert policy | Units |
 | --- | --- | --- | --- |
 | ES | Spain | full | metric |
 | PT | Portugal | full | metric |
 | FR | France | zones | metric |
-| IT | Italy | full | metric |
+| IT | Italy | zones | metric |
 | AD | Andorra | full | metric |
 | BE | Belgium | full | metric |
 | NL | Netherlands | full | metric |
@@ -17,7 +17,7 @@ Rumbra started as a Spain-only app. This page is the plan and the shared contrac
 | DE | Germany | off | metric |
 | AT | Austria | full | metric |
 | CH | Switzerland | off | metric |
-| IE | Ireland | full | metric |
+| IE | Ireland | off | metric |
 | GB | United Kingdom | full | imperial (miles, mph) |
 
 Languages for the interface and the voice: English, Spanish, Portuguese, French, Italian, German and Dutch.
@@ -65,7 +65,7 @@ https://github.com/alexxtomas/rumbra/releases/download/europe-data/<CODE>.json
 - `zones`: only a generic danger-zone warning, never the camera type or exact position. France allows only this.
 - `off`: no camera alerts while driving. Switzerland bans warning apps; in Germany the driver may not use them.
 
-The preliminary policies above must be checked against the law of each country, with sources, in `docs/countries.md`.
+The policies above were checked against each country's law, with sources, in [countries.md](countries.md). Where the law was unclear (Italy, Ireland) Rumbra takes the stricter reading.
 
 ## Work split
 

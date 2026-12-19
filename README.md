@@ -6,7 +6,7 @@
 
 **One destination. Four navigators. Drive with the fastest.**
 
-Rumbra is an open-source iPhone app for drivers in Spain. It asks Apple Maps, Waze, Google Maps and Radarbot for the same trip, opens the fastest one, and keeps camera alerts and a private trip journal running behind it.
+Rumbra is an open-source iPhone app for drivers in Spain and much of Western Europe. It asks Apple Maps, Waze, Google Maps and Radarbot for the same trip, opens the fastest one, and keeps camera alerts, within each country's law, and a private trip journal running behind it.
 
 [![iOS 17+](https://img.shields.io/badge/iOS-17%2B-000000?logo=apple&logoColor=white)](#install)
 [![Swift](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](Rumbra)
@@ -14,8 +14,10 @@ Rumbra is an open-source iPhone app for drivers in Spain. It asks Apple Maps, Wa
 [![No server](https://img.shields.io/badge/server-none-28E4B7)](#privacy)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
 [![Data: ODbL](https://img.shields.io/badge/data-ODbL%201.0-blue)](LICENSE-DATA.md)
+[![13 countries](https://img.shields.io/badge/countries-13-FFAD55)](#countries)
+[![7 languages](https://img.shields.io/badge/languages-7-FFAD55)](#countries)
 
-[Features](#features) · [How it works](#how-it-works) · [Install](#install) · [Use it](#use-it) · [Privacy](#privacy) · [FAQ](#faq)
+[Features](#features) · [Countries](#countries) · [How it works](#how-it-works) · [Install](#install) · [Use it](#use-it) · [Privacy](#privacy) · [FAQ](#faq)
 
 <img src="docs/readme/hero.jpg" alt="Rumbra recording a drive, comparing four navigators to Segovia, and showing camera alerts in Madrid" width="100%">
 
@@ -43,15 +45,15 @@ Apple Maps, Waze, Google Maps and Radarbot answer with live traffic for the same
 <td width="50%" valign="top">
 
 ### 🚀 Go with the winner
-One button opens the fastest installed app with the route. Radarbot starts as a camera alerter and Waze guides behind, so every warning keeps working whichever app you drive with.
+One button opens the fastest installed app with the route. If you want, Radarbot starts as a camera alerter and Waze guides behind, so every warning keeps working whichever app you drive with.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-### 📡 2,900+ offline alerts in Spain
-Fixed and average-speed cameras, red lights, trailer sites, announced mobile radars and 1,081 DGT surveillance stretches, spoken in Spanish. No connection needed.
+### 📡 Camera alerts within the law
+Offline alerts in your language: 2,900+ cameras and 1,081 DGT stretches in Spain, and OpenStreetMap cameras for the other countries, downloaded on demand. Rumbra follows each country's law and says only "danger zone" or stays silent where it must.
 
 </td>
 <td valign="top">
@@ -77,7 +79,27 @@ Trips never leave the phone. There is no backend, no analytics and no third-part
 </tr>
 </table>
 
-**Languages:** English, Spanish, Portuguese, French, Italian, German and Dutch, for both the interface and the voice alerts.
+## Countries
+
+| | Country | Camera alerts | Data | Units |
+| --- | --- | --- | --- | --- |
+| 🇪🇸 | Spain | Full | Bundled, official and municipal sources | km/h |
+| 🇵🇹 | Portugal | Full | OpenStreetMap, downloaded | km/h |
+| 🇦🇩 | Andorra | Full | OpenStreetMap, downloaded | km/h |
+| 🇧🇪 | Belgium | Full | OpenStreetMap, downloaded | km/h |
+| 🇳🇱 | Netherlands | Full | OpenStreetMap, downloaded | km/h |
+| 🇱🇺 | Luxembourg | Full | OpenStreetMap, downloaded | km/h |
+| 🇦🇹 | Austria | Full | OpenStreetMap, downloaded | km/h |
+| 🇬🇧 | United Kingdom | Full | OpenStreetMap, downloaded | mph |
+| 🇫🇷 | France | Danger zones only | OpenStreetMap, downloaded | km/h |
+| 🇮🇹 | Italy | Danger zones only | OpenStreetMap, downloaded | km/h |
+| 🇩🇪 | Germany | Off by law | None kept | km/h |
+| 🇨🇭 | Switzerland | Off by law | None kept | km/h |
+| 🇮🇪 | Ireland | Off by law | None kept | km/h |
+
+The comparison works in all of them. **Full** means camera type, distance and position. **Danger zones only** means a single "danger zone" warning, never what or where, as France requires and Italy's law suggests. **Off by law** means no camera alerts at all, no camera data on the phone, and no Radarbot opened as an alerter. Near a border the stricter law applies. The reasoning and sources for each country are in [docs/countries.md](docs/countries.md); this is not legal advice.
+
+**Languages:** English, Spanish, Portuguese, French, Italian, German and Dutch, for both the interface and the voice alerts. Distances and speeds follow your iPhone's region, or the units you pick.
 
 ## How it works
 
@@ -90,8 +112,8 @@ flowchart LR
     R -->|HERE router| H["Radarbot"]
     A & W & G & H --> B[["Ranked board"]]
     B -->|Go with| S["Rumbra Ir shortcut"]
-    S --> RB["Radarbot<br/>camera alerts"]
-    S --> WZ["Waze<br/>guidance behind"]
+    S -.->|optional| RB["Radarbot<br/>camera alerts"]
+    S -.->|optional| WZ["Waze<br/>guidance behind"]
     S --> F["Fastest app<br/>in front"]
     R -.->|records and warns| J[("Trip journal<br/>on the iPhone")]
 ```
@@ -103,7 +125,7 @@ flowchart LR
 | **Google Maps** | The Google Maps website in a hidden web view, or the official [Routes API](https://developers.google.com/maps/documentation/routes) with your own key |
 | **Radarbot** | Radarbot routes with HERE, so Rumbra asks HERE's router through the public [HERE WeGo](https://wego.here.com/) website. On a 381 km test the two agreed to the minute |
 
-**Go with** runs the **Rumbra Ir** shortcut. It opens Radarbot first, starts Waze guidance to the same place, then brings your chosen app to the front. Radarbot takes no destination by link on iOS, so for **Go with Radarbot** the shortcut hands it a GPX file and Radarbot shows its route, ready to start. The details, measurements and edge cases are in [the comparison guide](docs/compare.md).
+**Go with** runs the **Rumbra Ir** shortcut. Depending on **Route settings**, it opens Radarbot first as a camera alerter and starts Waze guidance to the same place, then brings your chosen app to the front. With both set to None, the chosen app opens directly. Radarbot takes no destination by link on iOS, so for **Go with Radarbot** the shortcut hands it a GPX file and Radarbot shows its route, ready to start. The details, measurements and edge cases are in [the comparison guide](docs/compare.md).
 
 ## Install
 
@@ -155,14 +177,14 @@ If you use Radarbot as the camera alerter, turn on its background alerts once, s
 <tr>
 <td align="center" width="25%"><img src="docs/readme/home.png" alt="Where to? screen with search and recent destinations"><br><b>1. Plan</b><br><sub>Search a place while parked, or tap a recent one.</sub></td>
 <td align="center" width="25%"><img src="docs/readme/trip.png" alt="Trip detail with map, stats and each app's prediction against the recorded time"><br><b>2. Review</b><br><sub>Each app's prediction against the time you really took.</sub></td>
-<td align="center" width="25%"><img src="docs/readme/alerts.png" alt="Alerts screen with Spanish voice alerts and camera categories"><br><b>3. Tune alerts</b><br><sub>Mute the voice or turn categories off.</sub></td>
+<td align="center" width="25%"><img src="docs/readme/alerts.png" alt="Alerts screen with voice alerts and camera categories"><br><b>3. Tune alerts</b><br><sub>Mute the voice or turn categories off.</sub></td>
 <td align="center" width="25%"><img src="docs/readme/settings.png" alt="Route settings with the source of each estimate"><br><b>4. Choose behaviour</b><br><sub>See each source and what opens behind.</sub></td>
 </tr>
 </table>
 
 1. **Pick a destination.** Within seconds the board lists every navigator's fastest time with live traffic, the main roads and the distance. A custom start point is available for planning.
-2. **Tap Go with.** Rumbra starts recording, then the shortcut opens Radarbot, Waze behind and the winner in front. Tap another row to drive with a different app, or choose **Record only** from the menu.
-3. **Drive.** Rumbra speaks camera alerts in Spanish behind the navigator. Rumbra itself gives no turn-by-turn directions.
+2. **Tap Go with.** Rumbra starts recording, then the shortcut opens your camera alerter and guidance app behind, if any, and the winner in front. Tap another row to drive with a different app, or choose **Record only** from the menu.
+3. **Drive.** Rumbra speaks camera alerts in your language behind the navigator, as far as the country's law allows. Rumbra itself gives no turn-by-turn directions.
 4. **Arrive.** Rumbra ends the drive after 90 seconds stopped near the destination, or when you tap **End drive**.
 5. **Compare.** **Trips** shows the route, speed and stops of each drive next to every app's prediction, and the average gap per app across your trips. Swipe left to delete a trip.
 
@@ -171,12 +193,14 @@ If you use Radarbot as the camera alerter, turn on its background alerts once, s
 - Trips are stored only on the iPhone, excluded from backups and encrypted until first unlock. Deleting the app erases them.
 - Each plan sends the start and destination coordinates to Waze, Google and HERE, the same as using their websites. Apple handles place search and MapKit routing.
 - The navigator you open receives the destination. Radarbot receives it only with **Go with Radarbot**.
-- Optional municipal updates download public files and upload nothing.
+- Country camera files and optional municipal updates are public files: downloading them sends no location or identifier.
 - No analytics, no account, no server.
 
 ## Camera data
 
-The offline database ships inside the app and is rebuilt from public sources with `python3 scripts/import_cameras.py`.
+Spain's offline database ships inside the app and is rebuilt from public sources with `python3 scripts/import_cameras.py`. The other countries' files are built weekly from OpenStreetMap by `scripts/import_europe.py` and a GitHub Actions workflow, published as the [`europe-data` release](https://github.com/alexxtomas/rumbra/releases/tag/europe-data), and downloaded by the app when you are in, or plan a trip to, that country. OpenStreetMap coverage varies a lot between countries, and a mapped camera is not proof that it works.
+
+Spain:
 
 | Category | Records | Meaning |
 | --- | ---: | --- |
@@ -192,14 +216,14 @@ The offline database ships inside the app and is rebuilt from public sources wit
 Main sources: [Radares Anunciados](https://github.com/GeiserX/radares-anunciados-ha), [DGT](https://nap.dgt.es/es/dataset/radares-fijos-dgt), Servei Català de Trànsit, the city councils of Madrid, Pamplona and Salamanca, and © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Full credits, dates and licences are in [docs/data.md](docs/data.md).
 
 > [!IMPORTANT]
-> Rumbra warns from a published database. It is not a radar detector, which is illegal in Spain. Positions, directions and road matching are approximate: parallel roads, tunnels and bends can cause missed or extra warnings. Plan while parked, and always follow road signs.
+> Rumbra warns from a published database. It is not a radar detector, which is illegal in every supported country. Positions, directions and road matching are approximate: parallel roads, tunnels and bends can cause missed or extra warnings. Plan while parked, and always follow road signs.
 
 ## FAQ
 
 <details>
-<summary><b>Does it work outside Spain?</b></summary>
+<summary><b>Which countries does it support?</b></summary>
 
-The comparison works wherever the four planners work. Camera alerts and the Spanish voice cover Spain only.
+The comparison works wherever the four planners work. Camera alerts, the voice and the legal rules cover the 13 countries in [Countries](#countries). Elsewhere Rumbra compares and records, without camera alerts.
 </details>
 
 <details>
@@ -232,9 +256,12 @@ Radarbot calculates its routes with HERE. A packet capture showed its requests t
 Rumbra/
 ├── Plan/          planner screen, ranked board, web planners for Waze, Google and HERE, Siri intent
 ├── Trips/         recording, journal, trip detail and per-app accuracy
-└── Alerts/        camera index, road geometry, the offline database and its updates
+├── Alerts/        camera index, countries, borders and law, downloads, voice phrases, the offline database
+└── *.lproj/       the interface in seven languages
 scripts/
-├── import_cameras.py   rebuilds the offline database from public sources
+├── import_cameras.py   rebuilds Spain's offline database from public sources
+├── import_europe.py    builds the other countries' files from OpenStreetMap
+├── borders.py          simplifies Natural Earth borders for offline country lookup
 └── shortcuts.py        generates and signs the Rumbra Ir shortcut
 docs/              comparison guide, data sources, research and end-to-end checks
 ```
@@ -247,7 +274,7 @@ Issues and pull requests are welcome. Rumbra is tested end to end on a real iPho
 
 The code is under the [MIT License](LICENSE). The bundled camera database is under the [Open Database License 1.0](LICENSE-DATA.md), with each record keeping its source's terms.
 
-Rumbra is an independent project, not affiliated with or endorsed by Apple, Google, Waze, Radarbot or HERE. Their names are used only to identify the services Rumbra compares.
+Rumbra is an independent project, not affiliated with or endorsed by Apple, Google, Waze, Radarbot, HERE or OpenStreetMap. Their names are used only to identify the services Rumbra compares.
 
 <div align="center">
 <sub>Made in Spain with SwiftUI · If Rumbra saves you a few minutes, a ⭐ helps others find it.</sub>
