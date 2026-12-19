@@ -77,6 +77,8 @@ Trips never leave the phone. There is no backend, no analytics and no third-part
 </tr>
 </table>
 
+**Languages:** English, Spanish, Portuguese, French, Italian, German and Dutch, for both the interface and the voice alerts.
+
 ## How it works
 
 ```mermaid

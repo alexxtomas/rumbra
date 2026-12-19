@@ -1,102 +1,167 @@
-"Plan a drive" = "Planificar un viaje";
-"Where do you want to go?" = "¿Adónde quieres ir?";
+/* Tabs and app alerts */
 "Drive" = "Ruta";
 "Trips" = "Viajes";
 "Alerts" = "Avisos";
+"Rumbra" = "Rumbra";
+"OK" = "Aceptar";
+"Allow precise location" = "Activa la ubicación exacta";
+"Allow location while using the app and turn on Precise Location to record a drive." = "Permite el acceso a la ubicación al usar la app y activa la ubicación exacta para registrar el viaje.";
+"Settings" = "Ajustes";
+"Cancel" = "Cancelar";
+
+/* Planner */
+"Route settings" = "Ajustes de ruta";
+"Use current location" = "Usar mi ubicación";
 "Where to?" = "¿Adónde vamos?";
 "Search for a destination" = "Buscar destino";
 "Current location" = "Mi ubicación";
 "Change" = "Cambiar";
-"%lld offline alerts · Spain" = "%lld avisos sin conexión · España";
-"Use current location" = "Usar mi ubicación";
+"%lld offline alerts · %@" = "%lld avisos sin conexión · %@";
+"%lld countries" = "%lld países";
 "Clear destination" = "Borrar destino";
-"Destination" = "Destino";
-"Starting point" = "Origen";
-"Address or place" = "Dirección o lugar";
-"Navigate with" = "Navegar con";
-"Record only" = "Solo registrar";
-"Start drive" = "Iniciar viaje";
-"Start recording" = "Iniciar registro";
-"End drive" = "Finalizar viaje";
-"Cancel" = "Cancelar";
-"Done" = "Listo";
-"Retry" = "Reintentar";
-"Settings" = "Ajustes";
-"Allow precise location" = "Activa la ubicación exacta";
-"Allow location while using the app and turn on Precise Location to record a drive." = "Permite el acceso a la ubicación al usar la app y activa la ubicación exacta para registrar el viaje.";
-"Search unavailable. Try again." = "Búsqueda no disponible. Inténtalo de nuevo.";
-"No results for this place." = "No hay resultados para este lugar.";
-"Recording on this iPhone" = "Registrando en este iPhone";
-"Waiting for GPS" = "Esperando señal GPS";
-"Distance" = "Distancia";
-"Speed" = "Velocidad";
-"Drives" = "Viajes";
-"Recorded" = "Registrado";
-"Time" = "Tiempo";
-"Start" = "Salida";
-"End" = "Llegada";
-"Average" = "Media";
-"Peak" = "Máxima";
-"Duration" = "Duración";
-"Stopped" = "Parado";
-"Navigator" = "Navegador";
-"On this iPhone" = "En este iPhone";
-"No trips yet" = "Todavía no hay viajes";
-"Completed drives and speed charts will appear here." = "Aquí aparecerán los viajes y las gráficas de velocidad.";
-"Apple estimate" = "Estimación de Apple";
-"Actual vs. estimate" = "Diferencia real";
-"Speed · km/h" = "Velocidad · km/h";
-"Spanish voice alerts" = "Avisos de voz en español";
-"Preview voice" = "Probar voz";
-"Alerts run while recording, also behind Waze, Google Maps or Radarbot. Radarbot may announce the same camera. A nearby camera may be on another road." = "Los avisos funcionan mientras registras el viaje, también detrás de Waze, Google Maps o Radarbot. Radarbot puede avisar del mismo radar. Puede haber avisos de vías paralelas.";
-"Explore Spain" = "Explorar España";
-"Road alerts" = "Avisos de carretera";
-"Fixed cameras" = "Radares fijos";
-"Average speed" = "Radares de tramo";
-"Announced zones" = "Zonas anunciadas";
-"Red lights" = "Semáforos foto-rojo";
-"Trailer sites" = "Zonas de remolque";
-"Frequent mobile radar" = "Radar móvil habitual";
-"Mapper reports" = "Avisos de usuarios de OSM";
-"Offline inventory" = "Datos sin conexión";
-"DGT surveillance stretches" = "Tramos vigilados de la DGT";
-"Updated %@. Announced zones and trailer sites do not confirm a camera is operating." = "Actualizado el %@. Las zonas anunciadas y de remolque no confirman un radar activo.";
-"Refresh when opening Rumbra" = "Actualizar al abrir Rumbra";
-"Update announced zones" = "Actualizar zonas anunciadas";
-"Update failed. Previous data retained." = "No se pudo actualizar. Se conservan los datos anteriores.";
-"Last check" = "Última consulta";
-"Municipal schedules" = "Calendarios municipales";
-"Checks Radares Anunciados at most once every six hours on app open. No GPS data is sent." = "Consulta Radares Anunciados al abrir la app cada seis horas como máximo. No se envían datos GPS.";
-"Zoom in to see cameras" = "Acerca el mapa para ver los radares";
-"Data credits" = "Fuentes y licencias";
-"Route settings" = "Ajustes de ruta";
-"Route estimates" = "Tiempos de viaje";
-"Google Routes API key" = "Clave de Google Routes API";
-"Save on this iPhone" = "Guardar en este iPhone";
-"Disconnect" = "Desconectar";
-"Google Maps terms" = "Condiciones de Google Maps";
-"Google privacy policy" = "Privacidad de Google";
 "Waiting for GPS. You can also choose a starting point." = "Esperando señal GPS. También puedes elegir el origen.";
-"No route found. Check the starting point." = "No hay ruta. Comprueba el punto de partida.";
-"Apple Maps couldn’t calculate this drive." = "Apple Maps no ha podido calcular el viaje.";
+"Retry" = "Reintentar";
+"Start recording" = "Iniciar registro";
 "Go with %@" = "Ir con %@";
+"Record only" = "Solo registrar";
+"Navigate with" = "Navegar con";
 "Fastest" = "La más rápida";
+"Navigation off" = "Navegación desactivada";
+"App not installed" = "App no instalada";
 "Checking traffic…" = "Consultando el tráfico…";
 "Unavailable. Tap to retry." = "No disponible. Toca para reintentar.";
+"+%lld min" = "+%lld min";
+"−%lld min" = "−%lld min";
+
+/* Search */
+"Address or place" = "Dirección o lugar";
+"Search unavailable. Try again." = "Búsqueda no disponible. Inténtalo de nuevo.";
+"No results for this place." = "No hay resultados para este lugar.";
+"Destination" = "Destino";
+"Starting point" = "Origen";
+
+/* Route settings */
+"Apple Maps" = "Apple Maps";
+"Waze" = "Waze";
+"Google Maps" = "Google Maps";
+"Radarbot" = "Radarbot";
 "MapKit" = "MapKit";
 "Live map" = "Mapa en directo";
 "Routes API" = "Routes API";
 "Website" = "Web";
 "HERE router" = "Router de HERE";
+"Route estimates" = "Tiempos de viaje";
 "Waze, Google and HERE are read from their public planners with live traffic. Radarbot routes with HERE, so HERE's time is Radarbot's. The apps can choose differently if you set avoid tolls or other preferences there. Each plan sends the start and destination coordinates to Waze, Google and HERE." = "Waze, Google y HERE se consultan en sus planificadores web con tráfico en directo. Radarbot calcula sus rutas con HERE, así que el tiempo de HERE es el de Radarbot. Las apps pueden elegir otra ruta si allí tienes activado evitar peajes u otras preferencias. Cada consulta envía a Waze, Google y HERE las coordenadas del origen y el destino.";
-"Open Radarbot and Waze behind" = "Abrir Radarbot y Waze detrás";
-"App not installed" = "App no instalada";
-"Navigation off" = "Navegación desactivada";
+"Camera alerter" = "Avisador de radares";
+"None" = "Ninguno";
+"Guidance behind" = "Navegación en segundo plano";
 "Navigate with Apple Maps" = "Navegar con Apple Maps";
 "When you start" = "Al salir";
-"Go with runs the Rumbra Ir shortcut. Radarbot opens as a camera alerter, Waze starts guidance to the same destination and the app you chose ends up in front. Radarbot gets the destination as a GPX file and shows its route, ready to start. Rumbra keeps recording and warning behind them. Turn on background alerts in Radarbot once. Turn off Apple Maps if its app is deleted: iOS does not tell Rumbra, and its time still appears for comparison." = "«Ir con» ejecuta el atajo Rumbra Ir. Radarbot se abre como avisador de radares, Waze empieza a guiar al mismo destino y la app elegida queda delante. Radarbot recibe el destino como archivo GPX y muestra su ruta lista para empezar. Rumbra sigue grabando y avisando detrás. Activa una vez los avisos en segundo plano de Radarbot. Desactiva Apple Maps si has borrado su app: iOS no se lo dice a Rumbra, y su tiempo sigue apareciendo para comparar.";
+"Go with opens the app you chose in front. Before it, the Rumbra Ir shortcut opens the camera alerter and starts guidance behind to the same destination. Radarbot never opens as an alerter in a country whose law bans camera warnings. With both set to None, Go with needs no shortcut, except to hand Radarbot the destination as a GPX file when you drive with it. Turn on background alerts in Radarbot once. Turn off Apple Maps if its app is deleted: iOS does not tell Rumbra, and its time still appears for comparison." = "«Ir con» abre delante la app elegida. Antes, el atajo Rumbra Ir abre el avisador de radares e inicia la navegación en segundo plano hacia el mismo destino. Radarbot nunca se abre como avisador en un país cuya ley prohíbe los avisos de radar. Con ambos en Ninguno, «Ir con» no necesita el atajo, salvo para pasar a Radarbot el destino como archivo GPX cuando conduces con él. Activa una vez los avisos en segundo plano de Radarbot. Desactiva Apple Maps si has borrado su app: iOS no se lo dice a Rumbra, y su tiempo sigue apareciendo para comparar.";
+"Google Routes API key" = "Clave de Google Routes API";
+"Save on this iPhone" = "Guardar en este iPhone";
+"Disconnect" = "Desconectar";
+"Keychain unavailable. Please try again." = "Llavero no disponible. Inténtalo de nuevo.";
 "Optional. Replaces the Google website with the official API. Each search sends your start and destination coordinates to Google. Charges may apply. Restrict the key to the Routes API and this iOS bundle." = "Opcional. Sustituye la web de Google por la API oficial. Cada consulta envía a Google las coordenadas del origen y el destino. Puede tener coste. Restringe la clave a Routes API y al identificador de esta app.";
-"Predicted vs. actual" = "Previsto y real";
-"Positive means the drive took longer than predicted. The closest prediction is first." = "Un valor positivo indica que tardaste más de lo previsto. La previsión más cercana aparece primero.";
+"Google Maps terms" = "Condiciones de Google Maps";
+"Google privacy policy" = "Privacidad de Google";
+"Done" = "Listo";
+
+/* Recording */
+"Distance" = "Distancia";
+"Speed" = "Velocidad";
+"Camera alerts are off in %@ by law." = "En %@ los avisos de radar están desactivados por ley.";
+"Camera alerts are off near this border by law." = "Cerca de esta frontera los avisos de radar están desactivados por ley.";
+"%@ · %@" = "%@ · %@";
+"Danger zone" = "Zona de peligro";
+"Waiting for GPS" = "Esperando señal GPS";
+"Recording on this iPhone" = "Registrando en este iPhone";
+"End drive" = "Finalizar viaje";
+
+/* Trips */
+"Time" = "Tiempo";
+"Drives" = "Viajes";
+"±%@ · %lld" = "±%@ · %lld";
 "Prediction accuracy" = "Precisión de las previsiones";
 "Average gap between each app's predicted time and the recorded drive, with the number of completed drives compared." = "Diferencia media entre el tiempo previsto por cada app y el viaje registrado, con el número de viajes completados.";
+"On this iPhone" = "En este iPhone";
+"%@ · %@ · %@" = "%@ · %@ · %@";
+"No trips yet" = "Todavía no hay viajes";
+"Completed drives and speed charts will appear here." = "Aquí aparecerán los viajes y las gráficas de velocidad.";
+"Start" = "Salida";
+"End" = "Llegada";
+"Duration" = "Duración";
+"Average" = "Media";
+"Peak" = "Máxima";
+"Stopped" = "Parado";
+"Navigator" = "Navegador";
+"Predicted vs. actual" = "Previsto y real";
+"%@ · %@%@" = "%@ · %@%@";
+"Positive means the drive took longer than predicted. The closest prediction is first." = "Un valor positivo indica que tardaste más de lo previsto. La previsión más cercana aparece primero.";
+"Apple estimate" = "Estimación de Apple";
+"Actual vs. estimate" = "Diferencia real";
+"Speed · %@" = "Velocidad · %@";
+
+/* Units */
+"Automatic (%@)" = "Automático (%@)";
+"Kilometres" = "Kilómetros";
+"Miles" = "Millas";
+
+/* Alerts */
+"Voice alerts" = "Avisos de voz";
+"Voice language" = "Idioma de la voz";
+"Units" = "Unidades";
+"Preview voice" = "Probar voz";
+"Alerts run while recording, also behind Waze, Google Maps or Radarbot. Radarbot may announce the same camera. A nearby camera may be on another road. Enhanced voices can be downloaded in Settings › Accessibility › Spoken Content." = "Los avisos funcionan mientras registras el viaje, también detrás de Waze, Google Maps o Radarbot. Radarbot puede avisar del mismo radar. Puede haber avisos de vías paralelas. Puedes descargar voces mejoradas en Ajustes › Accesibilidad › Contenido leído.";
+"Explore map" = "Explorar mapa";
+"Offline inventory" = "Datos sin conexión";
+"Counts cover every loaded country. Announced zones and trailer sites do not confirm a camera is operating." = "Los recuentos incluyen todos los países cargados. Las zonas anunciadas y de remolque no confirman un radar activo.";
+"Delete" = "Eliminar";
+"Countries" = "Países";
+"Rumbra downloads the country you drive in or plan to, and refreshes files weekly. They come from Rumbra's public release, built from OpenStreetMap. Downloads send no location. Where the law limits alerts, Rumbra follows it." = "Rumbra descarga el país por el que conduces o al que planeas ir, y actualiza los archivos cada semana. Proceden de la publicación pública de Rumbra, creada a partir de OpenStreetMap. Las descargas no envían tu ubicación. Donde la ley limita los avisos, Rumbra la cumple.";
+"DGT surveillance stretches" = "Tramos vigilados de la DGT";
+"%lld" = "%lld";
+"Refresh municipal schedules on open" = "Actualizar calendarios municipales al abrir";
+"Update announced zones" = "Actualizar zonas anunciadas";
+"Update failed. Previous data retained." = "No se pudo actualizar. Se conservan los datos anteriores.";
+"Last check" = "Última consulta";
+"%@ Spain only" = "%@ Solo en España";
+"Municipal schedules come from Radares Anunciados, checked at most once every six hours on app open. No GPS data is sent." = "Los calendarios municipales proceden de Radares Anunciados y se consultan al abrir la app, como máximo cada seis horas. No se envían datos GPS.";
+"Data credits" = "Fuentes y licencias";
+"Radares Anunciados, © OpenStreetMap contributors and the sources listed below" = "Radares Anunciados, © colaboradores de OpenStreetMap y las fuentes indicadas abajo";
+"Open Database License 1.0" = "Open Database License 1.0";
+
+/* Countries */
+"You are here" = "Estás aquí";
+"Download %@" = "Descargar %@";
+"Downloading…" = "Descargando…";
+"Updating…" = "Actualizando…";
+"Included · %lld alerts · %@" = "Incluido · %lld avisos · %@";
+"Downloaded · %lld alerts · %@" = "Descargado · %lld avisos · %@";
+"Not downloaded" = "No descargado";
+"No camera data kept" = "No se guardan datos de radares";
+"Full alerts" = "Avisos completos";
+"Danger zones only" = "Solo zonas de peligro";
+"Alerts off by law" = "Avisos desactivados por ley";
+"Not published yet" = "Aún no publicado";
+"No connection. Rumbra keeps the data it has." = "Sin conexión. Rumbra conserva los datos que tiene.";
+"Download failed. Rumbra keeps the data it has." = "No se pudo descargar. Rumbra conserva los datos que tiene.";
+
+/* Camera map */
+"Rumbra keeps no camera data for %@, where camera alerts are off by law." = "Rumbra no guarda datos de radares de %@, donde los avisos de radar están desactivados por ley.";
+"Camera positions are hidden in %@, where the law allows only danger-zone warnings." = "Las posiciones de los radares se ocultan en %@, donde la ley solo permite avisos de zona de peligro.";
+"Zoom in to see cameras" = "Acerca el mapa para ver los radares";
+"Road alerts" = "Avisos de carretera";
+
+/* Camera kinds, built at runtime from Camera.Kind.title and shown through LocalizedStringKey */
+"Fixed cameras" = "Radares fijos";
+"Average speed" = "Radares de tramo";
+"Announced zones" = "Zonas anunciadas";
+"Frequent mobile radar" = "Radar móvil habitual";
+"Red lights" = "Semáforos foto-rojo";
+"Trailer sites" = "Zonas de remolque";
+"Mapper reports" = "Avisos de usuarios de OSM";
+
+/* Siri and Shortcuts */
+"Plan a drive" = "Planificar un viaje";
+"Where do you want to go?" = "¿Adónde quieres ir?";
